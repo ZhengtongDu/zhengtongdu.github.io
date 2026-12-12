@@ -1,0 +1,145 @@
+@font-face {
+  font-family: "STIX Math";
+  src: url("fonts/stix-math.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+.proof {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 0;
+  font-family: var(--sans);
+  line-height: 1.4;
+  font-size: 1rem;
+  --math: "STIX Math", "STIX Two Math", "Cambria Math", serif;
+}
+.stages, .proof-actions, .proof-actions button, .quantifiers { display: flex; align-items: center; }
+.stages {
+  width: 100%;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.stages > span { color: var(--sub); font-family: var(--math); font-size: 1.25rem; }
+.stages button {
+  min-height: 48px;
+  padding-inline: .85rem;
+  font-weight: 530;
+  color: var(--sub);
+  font-size: 1.075rem;
+  position: relative;
+}
+.stages button::after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  background: currentColor;
+  inset: auto 0 -1px;
+  transform: scaleX(0);
+}
+.stages button[aria-pressed="true"] { color: var(--link); font-weight: 685; }
+.stages button[aria-pressed="true"]::after { transform: scaleX(1); }
+.proof .quantifiers {
+  justify-content: center;
+  gap: .47em;
+  font: 400 2rem/1.18 var(--math);
+  font-size: min(8.25cqi, 2.6rem);
+  padding: 1.12em 0 1em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.quantifiers span { display: inline-block; }
+.all, .declaration { color: var(--link); }
+.some { color: var(--accent); }
+.reversed .some { order: -1; }
+#expression {
+  display: grid;
+  align-items: center;
+  min-height: 188px;
+  min-height: clamp(183px, 44cqi, 205px);
+}
+.question {
+  display: grid;
+  gap: .82rem;
+  text-align: center;
+  padding: .3rem 1.15rem 1.5rem;
+}
+.question p:first-child {
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 6.2cqi, 1.78rem);
+  line-height: 1.34;
+  font-weight: 475;
+  color: var(--ink);
+  text-wrap: balance;
+  letter-spacing: -.015em;
+}
+.question p:first-child:lang(zh) { font-size: clamp(1.18rem, 5.3cqi, 1.48rem); line-height: 1.65; letter-spacing: .01em; }
+.question i { font-family: Georgia, "Times New Roman", serif; }
+.question p:last-child, .annotation { color: var(--sub); line-height: 1.5; font-size: 1.06rem; text-wrap: balance; }
+.question p:last-child:lang(zh), .annotation:lang(zh) { font-size: .98rem; }
+.question strong { color: var(--link); font-weight: 650; }
+.reversed .question strong { color: var(--accent); }
+.source { min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+.source pre {
+  margin: 0;
+  padding: 0 .7rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 440 .875rem/1.5 "JetBrains Mono", var(--math), monospace;
+  font-size: clamp(.7rem, 3.36cqi, .92rem);
+  font-variant-ligatures: none;
+  color: var(--ink);
+}
+.source code { font: inherit; }
+.source code span { display: block; }
+.annotation { padding: .65rem .7rem .9rem; font-size: .97rem; }
+.annotation:lang(zh) { font-size: .915rem; }
+.proof[data-stage="1"] pre { font-size: clamp(.84rem, 3.95cqi, 1.04rem); }
+.proof[data-stage="2"] .annotation::before { content: "✓"; color: var(--link); margin-right: .35em; font-weight: 640; }
+.proof-actions { border-top: 1px solid var(--line); justify-content: space-between; gap: .6rem; padding-top: .3rem; }
+.proof-actions button, .lean-source { min-height: 48px; font-size: 1.04rem; font-weight: 580; }
+.proof-actions button:lang(zh), .lean-source:lang(zh) { font-size: .965rem; }
+.proof-actions .swap { color: var(--ink); gap: .48em; }
+.swap svg { width: 1.22em; height: 1.22em; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.swap[aria-pressed="true"] svg { transform: rotate(180deg); }
+.lean-source { display: inline-flex; align-items: center; text-decoration: none; }
+.paper-demo { margin-top: 1rem; }
+.paper-demo summary { color: var(--link); font-size: 1.04rem; font-weight: 540; padding: .3em 0; cursor: pointer; width: fit-content; }
+.paper-demo summary:lang(zh) { font-size: .98rem; }
+.paper-demo summary::marker { font-size: .76em; }
+.paper-demo figure { margin: 1.4rem auto 0; width: min(100%, 480px); }
+@media (prefers-reduced-motion: no-preference) {
+  .stages button::after { transition: transform .28s ease-out; }
+  .swap svg { transition: transform .42s; }
+}
+@media (hover: hover) {
+  .proof button:hover, .paper-demo summary:hover { color: var(--accent); }
+}
+@media (max-width: 55rem) {
+  .proof { align-self: center; width: min(100%, 480px); }
+}
+@container (max-width: 395px) {
+  .proof-actions button, .lean-source { font-size: .95rem; }
+  .proof-actions button:lang(zh), .lean-source:lang(zh) { font-size: .91rem; }
+  .stages button { font-size: .99rem; padding-inline: .5rem; }
+  .stages button:lang(zh) { font-size: .93rem; }
+  .source pre { padding-inline: 0; font-size: clamp(.735rem, 3.7cqi, .875rem); }
+  .annotation, .annotation:lang(zh) { font-size: .865rem; padding-inline: 0; }
+  .question { padding-inline: .34rem; }
+  .question p:last-child { font-size: 1rem; }
+  .question p:last-child:lang(zh) { font-size: .91rem; }
+}
+@container (max-width: 320px) {
+  .proof-actions button, .lean-source { font-size: .875rem; }
+  .proof-actions button:lang(zh), .lean-source:lang(zh) { font-size: .86rem; }
+  .stages button { padding-inline: .4rem; }
+  #expression { min-height: 189px; }
+}
+@media print {
+  .proof, .paper-demo { display: none; }
+}

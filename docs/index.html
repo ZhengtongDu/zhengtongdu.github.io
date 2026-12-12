@@ -4,28 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Zhengtong Du (杜政彤), PhD student at Zhejiang University. Research on automated theorem proving, mathematical retrieval and scientific computing.">
+  <meta name="description" content="Zhengtong Du (杜政彤), PhD student in Software Engineering at Zhejiang University. AI for Math, mathematical discovery and formal reasoning.">
   <meta name="author" content="Zhengtong Du">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Zhengtong Du 杜政彤 · Zhejiang University</title>
+  <title>Zhengtong Du 杜政彤 · AI for Math · Zhejiang University</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="canonical" href="https://zhengtongdu.github.io/">
-  <link rel="alternate" hreflang="en" href="https://zhengtongdu.github.io/">
-  <link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.github.io/zh/">
-  <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.github.io/">
+  <link rel="canonical" href="https://zhengtongdu.com/">
+  <link rel="alternate" hreflang="en" href="https://zhengtongdu.com/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.com/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.com/">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Zhengtong Du 杜政彤 · Zhejiang University">
-  <meta property="og:description" content="Automated theorem proving, mathematical retrieval and scientific computing.">
-  <meta property="og:url" content="https://zhengtongdu.github.io/">
-  <meta property="og:image" content="https://zhengtongdu.github.io/assets/zhengtong-du.png">
+  <meta property="og:description" content="AI for Math · PhD student in Software Engineering at Zhejiang University.">
+  <meta property="og:url" content="https://zhengtongdu.com/">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Zhengtong Du, PhD student at Zhejiang University, with the geometry of IMO 2008 Problem 6.">
+  <meta property="og:image:alt" content="Zhengtong Du, Zhejiang University. From a mathematical conjecture to a proof in Lean.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/proof.css">
+  <script src="assets/proof.js" defer></script>
   <script src="assets/geometry.js" defer></script>
   <script src="assets/site.js" defer></script>
   <script type="application/ld+json">
@@ -38,10 +40,10 @@
       "alternateName": "杜政彤",
       "givenName": "Zhengtong",
       "familyName": "Du",
-      "jobTitle": "PhD student",
+      "jobTitle": "PhD student in Software Engineering",
       "affiliation": {"@type": "CollegeOrUniversity", "name": "Zhejiang University"},
       "sameAs": ["https://github.com/ZhengtongDu"],
-      "knowsAbout": ["Automated theorem proving", "Mathematical retrieval", "Scientific computing"]
+      "knowsAbout": ["AI for Math", "Mathematical discovery", "Formal reasoning", "Mathematical retrieval", "Scientific computing"]
     }
   }
   </script>
@@ -53,8 +55,8 @@
       <img src="assets/mark.svg" width="42" height="42" alt="">
     </a>
     <nav aria-label="Main">
-      <a href="#publications">Publications</a>
       <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
       <a href="#education">Education</a>
     </nav>
     <a class="language" lang="zh-Hans" hreflang="zh-Hans" href="zh/index.html">中文</a>
@@ -64,11 +66,12 @@
     <div class="intro">
       <div class="about">
         <h1>Zhengtong Du <span lang="zh-Hans">杜政彤</span></h1>
-        <p>I’m a PhD student at <a href="https://www.zju.edu.cn/english/">Zhejiang University</a>.
-          I work with <a href="https://zjuvai.cn/authors/weichen/">Prof.&nbsp;Wei&nbsp;Chen</a>
+        <p>I’m a PhD student in Software Engineering at <a href="https://www.zju.edu.cn/english/">Zhejiang University</a>,
+          advised by <a href="https://zjuvai.cn/authors/weichen/">Prof.&nbsp;Wei&nbsp;Chen</a>
           in the <a href="https://zjuvai.cn/">Visual Analytics and Intelligence Group</a>.</p>
-        <p>My background is in computational mathematics. I now study how AI systems can
-          find theorems, construct proofs, and check the accuracy of numerical solutions.</p>
+        <p>I work on <strong>AI for Math</strong>. I’m interested in how AI can help mathematicians
+          spot connections between known results, formulate conjectures worth pursuing,
+          and find proofs or counterexamples.</p>
         <div class="contacts">
           <a class="email" href="mailto:zhengtongdu@zju.edu.cn">
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
@@ -82,6 +85,84 @@
         </div>
       </div>
 
+      <section class="proof" id="example" aria-label="From a mathematical question to a Lean proof">
+        <div class="stages" role="group" aria-label="Choose a representation" hidden>
+          <button type="button" aria-controls="expression" aria-pressed="true">Question</button>
+          <span aria-hidden="true">→</span>
+          <button type="button" aria-controls="expression" aria-pressed="false">LaTeX</button>
+          <span aria-hidden="true">→</span>
+          <button type="button" aria-controls="expression" aria-pressed="false">Lean 4</button>
+        </div>
+        <div class="quantifiers" aria-hidden="true">
+          <span class="all">∀ 𝑛 ∈ ℕ,</span><span class="some">∃ 𝑝 ∈ ℙ,</span><span>𝑛 &lt; 𝑝</span>
+        </div>
+        <div id="expression" aria-live="polite" aria-atomic="true">
+          <div class="question">
+            <p>For every natural number <i>n</i>, is there a prime <i>p</i> greater than <i>n</i>?</p>
+            <p><strong>Yes.</strong> Any prime factor of <i>n</i>! + 1 exceeds <i>n</i>.</p>
+          </div>
+          <div class="question" hidden>
+            <p>Is there a single prime <i>p</i> greater than every natural number <i>n</i>?</p>
+            <p><strong>No.</strong> Set <i>n</i> = <i>p</i>. We would need <i>p</i> &lt; <i>p</i>.</p>
+          </div>
+          <div class="source" hidden><pre><code></code></pre><p class="annotation"></p></div>
+        </div>
+        <div class="proof-actions">
+          <button class="swap" type="button" aria-pressed="false" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>
+            Swap quantifiers
+          </button>
+          <button class="advance" type="button" hidden>Show LaTeX →</button>
+          <a class="lean-source" href="assets/Primes.lean" download>Lean source ↓</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="section" id="research" aria-labelledby="research-title">
+      <h2 id="research-title">Research</h2>
+      <div class="topics">
+        <div>
+          <h3>Mathematical discovery</h3>
+          <p>What makes a conjecture worth proving? I’m interested in whether AI can find
+            a common generalization of several theorems or identify a lemma that shortens
+            more than one proof.</p>
+        </div>
+        <div>
+          <h3>Formalization and theorem retrieval</h3>
+          <p>When translating a statement into Lean, a change in <a href="#example">quantifier order</a>
+            can turn a theorem into a false claim. I study how to preserve meaning across
+            representations and retrieve the premises needed for a proof.</p>
+        </div>
+        <div>
+          <h3>Scientific computing</h3>
+          <p>I study how AI agents choose and test numerical methods for differential equations.
+            For example, can an agent explain why a finite element solution converges
+            more slowly than expected as the mesh is refined?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="publications" aria-labelledby="pub-title">
+      <h2 id="pub-title">Publications</h2>
+      <article class="paper">
+        <div class="paper-head">
+          <h3><a href="https://arxiv.org/abs/2509.21896">GenesisGeo: Technical Report</a></h3>
+          <span class="venue">Preprint · 2025</span>
+        </div>
+        <p class="authors">Minfeng Zhu, Zi Wang, Sizhe Ji, <strong>Zhengtong Du</strong>, Shengqiang Tai, Junming Ke,
+          Xiao Deng, Zanlang Yin, Xiuqi Huang, Heyu Wang, Wei Chen</p>
+        <p>We combined a vision-language model that proposes geometric constructions with a symbolic
+          prover that checks them. I contributed to the dataset, the prover, model training and evaluation.
+          GenesisGeo-2B solved 29 of 30 problems on IMO-30.</p>
+        <div class="resources">
+          <a href="https://arxiv.org/abs/2509.21896">arXiv</a>
+          <a href="https://arxiv.org/pdf/2509.21896v2">PDF</a>
+          <a href="https://github.com/ZJUVAI/GenesisGeo">Code</a>
+          <a href="https://huggingface.co/ZJUVAI/GenesisGeo-2B">Model</a>
+          <a class="bib" href="assets/genesisgeo.bib" download>BibTeX<span aria-hidden="true">↓</span></a>
+        </div>
+        <details class="paper-demo">
+          <summary>Explore a construction from the paper</summary>
       <figure id="construction" aria-labelledby="problem">
         <div class="plate">
           <img class="fallback" src="assets/imo-2008-p6.svg" width="500" height="352" alt="Quadrilateral ABCD and the two incircles on either side of AC. Their common external tangents meet at K on the circle centered at O.">
@@ -109,59 +190,15 @@
           </div>
         </figcaption>
       </figure>
-    </div>
-
-    <section class="section" id="publications" aria-labelledby="pub-title">
-      <h2 id="pub-title">Publications</h2>
-      <article class="paper">
-        <div class="paper-head">
-          <h3><a href="https://arxiv.org/abs/2509.21896">GenesisGeo: Technical Report</a></h3>
-          <span class="venue">Preprint · 2025</span>
-        </div>
-        <p class="authors">Minfeng Zhu, Zi Wang, Sizhe Ji, <strong>Zhengtong Du</strong>, Shengqiang Tai, Junming Ke,
-          Xiao Deng, Zanlang Yin, Xiuqi Huang, Heyu Wang, Wei Chen</p>
-        <p>We combined a vision-language model that proposes geometric constructions with a symbolic
-          prover that checks them. I contributed to the dataset, the prover, model training and evaluation.
-          GenesisGeo-2B solved 29 of 30 problems on IMO-30.</p>
-        <div class="resources">
-          <a href="https://arxiv.org/abs/2509.21896">arXiv</a>
-          <a href="https://arxiv.org/pdf/2509.21896v2">PDF</a>
-          <a href="https://github.com/ZJUVAI/GenesisGeo">Code</a>
-          <a href="https://huggingface.co/ZJUVAI/GenesisGeo-2B">Model</a>
-          <a class="bib" href="assets/genesisgeo.bib" download>BibTeX<span aria-hidden="true">↓</span></a>
-        </div>
+        </details>
       </article>
-    </section>
-
-    <section class="section" id="research" aria-labelledby="research-title">
-      <h2 id="research-title">Research</h2>
-      <div class="topics">
-        <div>
-          <h3>Mathematical retrieval</h3>
-          <p>I study how to match an informal statement to a formal theorem in Lean.
-            A search for “every convergent real sequence is bounded” should find equivalent
-            statements and distinguish them from the converse.</p>
-        </div>
-        <div>
-          <h3>Automated reasoning</h3>
-          <p>In geometry, the hard part can be deciding which point to add. In our solution to
-            <a href="#construction">IMO 2008 Problem 6</a>, two auxiliary points on the same
-            circle give the symbolic prover the relations it needs to finish the proof.</p>
-        </div>
-        <div>
-          <h3>Scientific computing</h3>
-          <p>When solving a differential equation with finite elements, refining the mesh should
-            reduce the error at a predictable rate under suitable assumptions. I study whether
-            an AI agent can diagnose why a computation misses that rate.</p>
-        </div>
-      </div>
     </section>
 
     <section class="section" id="education" aria-labelledby="education-title">
       <h2 id="education-title">Education</h2>
       <ol class="studies">
         <li>
-          <div><h3>PhD student, Zhejiang University</h3>
+          <div><h3>PhD student in Software Engineering, Zhejiang University</h3>
             <p>College of Computer Science and Technology · Advised by
               <a href="https://zjuvai.cn/authors/weichen/">Wei&nbsp;Chen</a></p></div>
           <span class="period">Mar 2025 – present</span>

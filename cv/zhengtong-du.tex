@@ -1,19 +1,19 @@
 % !TEX program = xelatex
 \documentclass[11pt,a4paper,fontset=fandol,scheme=plain]{ctexart}
 \input{layout.tex}
-\hypersetup{pdftitle={Zhengtong Du — Academic CV},pdfsubject={AI for mathematics and scientific computing},pdflang={en}}
+\hypersetup{pdftitle={Zhengtong Du — Academic CV},pdfsubject={AI for Math, Software Engineering, Zhejiang University},pdflang={en}}
 \begin{document}
 \fontsize{11.2pt}{16.25pt}\selectfont
 \hyphenpenalty=10000
 \raggedright
 \renewcommand{\cvspace}{\par\vspace{11pt}}
 \cvfoot{Zhengtong Du\quad\textbar\quad Academic CV}{December 2026}
-\cvheader{Zhengtong Du}{杜政彤}{PhD student, Zhejiang University}{}{%
-  My research connects automated theorem proving, mathematical retrieval and scientific
-  computing. I focus on how to check the mathematical reasoning of AI systems.}
+\cvheader{Zhengtong Du}{杜政彤}{PhD student in Software Engineering}{}{%
+  \textbf{AI for Math.} I study how AI can help mathematicians formulate conjectures,
+  connect known results, and turn proof ideas into arguments that can be checked.}
 
 \cvsection{Education}
-\cvheading{Zhejiang University, PhD student}{Mar 2025 -- present}
+\cvheading{Zhejiang University, PhD student in Software Engineering}{Mar 2025 -- present}
 \cvdetail{College of Computer Science and Technology,
   \href{https://zjuvai.cn/}{Visual Analytics and Intelligence Group}.\par
   Advised by \href{https://zjuvai.cn/authors/weichen/}{Prof. Wei Chen}.}
@@ -28,18 +28,21 @@
 \paper{2025, revised Feb 2026}{Code}{Model}
 
 \cvsection{Selected research}
-\cvtopic{Automated geometry theorem proving}
-I contributed to data generation, the symbolic prover, model training and evaluation for
-GenesisGeo. We paired one million geometry problems with diagrams and machine-checkable
-proofs. A vision-language model proposes auxiliary constructions and the prover checks
-their consequences. GenesisGeo-2B solved 29 of 30 problems on IMO-30 and 63 of 95 on IMO-95.
-Our \href{https://arxiv.org/pdf/2509.21896v2\#page=17}{solution to IMO 2008 Problem 6}
-uses two auxiliary points on a single circle.
+\cvtopic{Mathematical discovery and formalization}
+I am interested in how AI can propose a useful generalization of a theorem and test its
+hypotheses against examples. I study how to translate a conjecture into Lean while
+preserving its mathematical meaning, then seek a proof or a counterexample.
+See \href{https://zhengtongdu.com/\#example}{a formalization example}.
 \cvspace
-\cvtopic{Mathematical retrieval}
+\cvtopic{Theorem retrieval}
 I study how to retrieve theorems from Lean's Mathlib using natural language. Equivalent
 statements can look quite different, while changing a single quantifier can alter a theorem.
 I test whether models distinguish these cases and find the premises a proof needs.
+\cvspace
+\cvtopic{Automated theorem proving}
+I contributed to the dataset, symbolic prover, model training and evaluation for
+GenesisGeo. We paired one million geometry problems with diagrams and machine-checkable
+proofs. GenesisGeo-2B solved 29 of 30 problems on IMO-30 and 63 of 95 on IMO-95.
 \cvspace
 \cvtopic{AI for scientific computing}
 I investigate whether an AI agent can choose a finite element discretization for a

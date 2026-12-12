@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://zhengtongdu.github.io/sitemap.xml
+Sitemap: https://zhengtongdu.com/sitemap.xml

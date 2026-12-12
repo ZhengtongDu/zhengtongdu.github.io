@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
   <style>
-    .ink { stroke: #183c4b }
-    .dot { fill: #c54a29 }
+    .ink { stroke: #086963 }
+    .accent { stroke: #b54120 }
     @media (prefers-color-scheme: dark) {
-      .ink { stroke: #e1efeb }
-      .dot { fill: #ff976f }
+      .ink { stroke: #8cdbcf }
+      .accent { stroke: #ff9977 }
     }
   </style>
-  <g class="ink" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="16.5" cy="27.5" r="13.5"/>
-    <path d="M4 10 40 4 34 40M4 10 34 40M40 4 16.5 27.5"/>
+  <g stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <path class="ink" d="M3 7 13 37 23 7M8 22h10"/>
+    <path class="accent" d="M30 7h10v30H22M26 22h14"/>
   </g>
-  <circle class="dot" cx="26.046" cy="17.954" r="4.3"/>
 </svg>

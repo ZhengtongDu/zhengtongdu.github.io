@@ -4,28 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="杜政彤，浙江大学计算机科学与技术学院博士研究生，研究几何定理自动证明、数学检索与科学计算。">
+  <meta name="description" content="杜政彤，浙江大学计算机科学与技术学院软件工程专业博士研究生。研究领域为 AI for Math，关注数学发现、形式化推理和科学计算。">
   <meta name="author" content="杜政彤">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>杜政彤 Zhengtong Du · 浙江大学</title>
+  <title>杜政彤 Zhengtong Du · AI for Math · 浙江大学</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="canonical" href="https://zhengtongdu.github.io/zh/">
-  <link rel="alternate" hreflang="en" href="https://zhengtongdu.github.io/">
-  <link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.github.io/zh/">
-  <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.github.io/">
+  <link rel="canonical" href="https://zhengtongdu.com/zh/">
+  <link rel="alternate" hreflang="en" href="https://zhengtongdu.com/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.com/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.com/">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="杜政彤 Zhengtong Du · 浙江大学">
-  <meta property="og:description" content="几何定理自动证明、数学检索与科学计算。">
-  <meta property="og:url" content="https://zhengtongdu.github.io/zh/">
-  <meta property="og:image" content="https://zhengtongdu.github.io/assets/zhengtong-du.png">
+  <meta property="og:description" content="浙江大学计算机科学与技术学院软件工程专业博士研究生，研究领域为 AI for Math。">
+  <meta property="og:url" content="https://zhengtongdu.com/zh/">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="浙江大学博士研究生杜政彤与 2008 年 IMO 第 6 题的几何构造。">
+  <meta property="og:image:alt" content="浙江大学杜政彤的学术主页，展示数学猜想到 Lean 证明的过程。">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/proof.css">
+  <script src="../assets/proof.js" defer></script>
   <script src="../assets/geometry.js" defer></script>
   <script src="../assets/site.js" defer></script>
   <script type="application/ld+json">
@@ -38,10 +40,10 @@
       "alternateName": "Zhengtong Du",
       "givenName": "政彤",
       "familyName": "杜",
-      "jobTitle": "博士研究生",
+      "jobTitle": "软件工程专业博士研究生",
       "affiliation": {"@type": "CollegeOrUniversity", "name": "浙江大学"},
       "sameAs": ["https://github.com/ZhengtongDu"],
-      "knowsAbout": ["定理自动证明", "数学检索", "科学计算"]
+      "knowsAbout": ["AI for Math", "数学发现", "形式化推理", "数学检索", "科学计算"]
     }
   }
   </script>
@@ -53,8 +55,8 @@
       <img src="../assets/mark.svg" width="42" height="42" alt="">
     </a>
     <nav aria-label="主导航">
-      <a href="#publications">论文</a>
       <a href="#research">研究方向</a>
+      <a href="#publications">论文</a>
       <a href="#education">教育经历</a>
     </nav>
     <a class="language" lang="en" hreflang="en" href="../index.html">English</a>
@@ -64,8 +66,8 @@
     <div class="intro">
       <div class="about">
         <h1>杜政彤 <span lang="en">Zhengtong Du</span></h1>
-        <p>我是<a href="https://www.zju.edu.cn/">浙江大学</a>计算机科学与技术学院的博士研究生，师从<a href="https://zjuvai.cn/authors/weichen/">陈为教授</a>，在<a href="https://zjuvai.cn/">可视分析与智能小组</a>（VAI）从事研究。</p>
-        <p>我的专业背景是计算数学。现在，我研究如何让人工智能系统找到适用的定理、构造证明，并检验数值解的精度。</p>
+        <p>我是<a href="https://www.zju.edu.cn/">浙江大学</a>计算机科学与技术学院软件工程专业的博士研究生，师从<a href="https://zjuvai.cn/authors/weichen/">陈为教授</a>，在<a href="https://zjuvai.cn/">可视分析与智能小组</a>（VAI）从事研究。</p>
+        <p>我的研究领域是 <strong>AI for Math</strong>。我希望用人工智能帮助数学家发现已有定理之间的联系，提出值得研究的猜想，并寻找证明或反例。</p>
         <div class="contacts">
           <a class="email" href="mailto:zhengtongdu@zju.edu.cn">
             <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
@@ -79,6 +81,76 @@
         </div>
       </div>
 
+      <section class="proof" id="example" aria-label="从数学问题到 Lean 证明">
+        <div class="stages" role="group" aria-label="选择表达形式" hidden>
+          <button type="button" aria-controls="expression" aria-pressed="true">数学问题</button>
+          <span aria-hidden="true">→</span>
+          <button type="button" aria-controls="expression" aria-pressed="false">LaTeX</button>
+          <span aria-hidden="true">→</span>
+          <button type="button" aria-controls="expression" aria-pressed="false">Lean 4</button>
+        </div>
+        <div class="quantifiers" aria-hidden="true">
+          <span class="all">∀ 𝑛 ∈ ℕ,</span><span class="some">∃ 𝑝 ∈ ℙ,</span><span>𝑛 &lt; 𝑝</span>
+        </div>
+        <div id="expression" aria-live="polite" aria-atomic="true">
+          <div class="question">
+            <p>对每个自然数 <i>n</i>，都能找到一个比它大的素数 <i>p</i> 吗？</p>
+            <p><strong>能。</strong><i>n</i>! + 1 的任一素因子都大于 <i>n</i>。</p>
+          </div>
+          <div class="question" hidden>
+            <p>能找到一个素数 <i>p</i>，让它比所有自然数 <i>n</i> 都大吗？</p>
+            <p><strong>不能。</strong>取 <i>n</i> = <i>p</i>，就会得到 <i>p</i> &lt; <i>p</i>。</p>
+          </div>
+          <div class="source" hidden><pre><code></code></pre><p class="annotation"></p></div>
+        </div>
+        <div class="proof-actions">
+          <button class="swap" type="button" aria-pressed="false" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg>
+            交换量词
+          </button>
+          <button class="advance" type="button" hidden>查看 LaTeX →</button>
+          <a class="lean-source" href="../assets/Primes.lean" download>下载 Lean 源码 ↓</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="section" id="research" aria-labelledby="research-title">
+      <h2 id="research-title">研究方向</h2>
+      <div class="topics">
+        <div>
+          <h3>数学发现</h3>
+          <p>什么样的猜想值得证明？我关心 AI 能否从几条已知定理中找到共同的推广，或是发现一个能让多个证明同时变得简短的引理。</p>
+        </div>
+        <div>
+          <h3>形式化与定理检索</h3>
+          <p>把数学命题写成 Lean 代码时，只要改变<a href="#example">量词的顺序</a>，真命题就可能变成假命题。我研究如何在转换表述时保留原意，并从定理库中找出证明所需的前提。</p>
+        </div>
+        <div>
+          <h3>科学计算</h3>
+          <p>我研究智能体如何为微分方程选择并检验数值方法。例如，用有限元方法求解时，网格逐步加密，误差却没有按预期速度减小，智能体能否找出原因？</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="publications" aria-labelledby="pub-title">
+      <h2 id="pub-title">论文</h2>
+      <article class="paper">
+        <div class="paper-head">
+          <h3 lang="en"><a href="https://arxiv.org/abs/2509.21896">GenesisGeo: Technical Report</a></h3>
+          <span class="venue">预印本 · 2025</span>
+        </div>
+        <p class="authors" lang="en">Minfeng Zhu, Zi Wang, Sizhe Ji, <strong>Zhengtong Du</strong>, Shengqiang Tai, Junming Ke,
+          Xiao Deng, Zanlang Yin, Xiuqi Huang, Heyu Wang, Wei Chen</p>
+        <p>我们用视觉语言模型根据几何图形提出辅助构造，再用符号推理引擎验证。我参与了数据集构建、推理引擎开发、模型训练和评测。GenesisGeo-2B 在 IMO-30 的 30 道题中解出了 29 道。</p>
+        <div class="resources">
+          <a href="https://arxiv.org/abs/2509.21896">arXiv</a>
+          <a href="https://arxiv.org/pdf/2509.21896v2">PDF</a>
+          <a href="https://github.com/ZJUVAI/GenesisGeo">代码</a>
+          <a href="https://huggingface.co/ZJUVAI/GenesisGeo-2B">模型</a>
+          <a class="bib" href="../assets/genesisgeo.bib" download>BibTeX<span aria-hidden="true">↓</span></a>
+        </div>
+        <details class="paper-demo">
+          <summary>查看论文中的几何构造</summary>
       <figure id="construction" aria-labelledby="problem">
         <div class="plate">
           <img class="fallback" src="../assets/imo-2008-p6.svg" width="500" height="352" alt="四边形 ABCD 的对角线 AC 将其分为两个三角形。两个内切圆的外公切线交于圆 O 上的点 K。">
@@ -106,51 +178,15 @@
           </div>
         </figcaption>
       </figure>
-    </div>
-
-    <section class="section" id="publications" aria-labelledby="pub-title">
-      <h2 id="pub-title">论文</h2>
-      <article class="paper">
-        <div class="paper-head">
-          <h3 lang="en"><a href="https://arxiv.org/abs/2509.21896">GenesisGeo: Technical Report</a></h3>
-          <span class="venue">预印本 · 2025</span>
-        </div>
-        <p class="authors" lang="en">Minfeng Zhu, Zi Wang, Sizhe Ji, <strong>Zhengtong Du</strong>, Shengqiang Tai, Junming Ke,
-          Xiao Deng, Zanlang Yin, Xiuqi Huang, Heyu Wang, Wei Chen</p>
-        <p>我们用视觉语言模型根据几何图形提出辅助构造，再用符号推理引擎验证。我参与了数据集构建、推理引擎开发、模型训练和评测。GenesisGeo-2B 在 IMO-30 的 30 道题中解出了 29 道。</p>
-        <div class="resources">
-          <a href="https://arxiv.org/abs/2509.21896">arXiv</a>
-          <a href="https://arxiv.org/pdf/2509.21896v2">PDF</a>
-          <a href="https://github.com/ZJUVAI/GenesisGeo">代码</a>
-          <a href="https://huggingface.co/ZJUVAI/GenesisGeo-2B">模型</a>
-          <a class="bib" href="../assets/genesisgeo.bib" download>BibTeX<span aria-hidden="true">↓</span></a>
-        </div>
+        </details>
       </article>
-    </section>
-
-    <section class="section" id="research" aria-labelledby="research-title">
-      <h2 id="research-title">研究方向</h2>
-      <div class="topics">
-        <div>
-          <h3>数学检索</h3>
-          <p>我研究如何用自然语言在 Lean 定理库中找到相应的命题。例如，检索“收敛的实数列一定有界”时，模型既要识别等价表述，也要分清原命题和它的逆命题。</p>
-        </div>
-        <div>
-          <h3>定理自动证明</h3>
-          <p>几何证明的难点往往在于该把辅助点添在哪里。在我们给出的<a href="#construction">2008 年 IMO 第 6 题</a>解法中，只需在同一个圆上作两个辅助点，符号推理引擎就能借助这些几何关系完成证明。</p>
-        </div>
-        <div>
-          <h3>科学计算</h3>
-          <p>用有限元方法求解微分方程时，可以通过逐步加密网格来检查误差的变化。我研究智能体能否判断误差是否按预期速度减小，并在收敛速度异常时找出原因。</p>
-        </div>
-      </div>
     </section>
 
     <section class="section" id="education" aria-labelledby="education-title">
       <h2 id="education-title">教育经历</h2>
       <ol class="studies">
         <li>
-          <div><h3>浙江大学 · 博士研究生</h3>
+          <div><h3>浙江大学 · 软件工程专业博士研究生</h3>
             <p>计算机科学与技术学院，导师为<a href="https://zjuvai.cn/authors/weichen/">陈为教授</a></p></div>
           <span class="period">2025 年 3 月至今</span>
         </li>

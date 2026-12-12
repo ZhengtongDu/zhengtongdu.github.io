@@ -1,15 +1,16 @@
 % !TEX program = xelatex
 \documentclass[11pt,a4paper,fontset=fandol]{ctexart}
 \input{layout.tex}
-\hypersetup{pdftitle={杜政彤 — 学术简历},pdfsubject={人工智能与科学计算},pdflang={zh-Hans}}
+\hypersetup{pdftitle={杜政彤 — 学术简历},pdfsubject={AI for Math，浙江大学软件工程专业},pdflang={zh-Hans}}
 \begin{document}
-\fontsize{11pt}{17.5pt}\selectfont
+\fontsize{11pt}{16.1pt}\selectfont
+\renewcommand{\cvspace}{\par\vspace{7pt}}
 \cvfoot{杜政彤\quad\textbar\quad 学术简历}{2026 年 12 月}
-\cvheader{杜政彤}{Zhengtong Du}{浙江大学博士研究生}{zh/}{%
-  研究方向包括几何定理自动证明、数学检索和科学计算。}
+\cvheader{杜政彤}{Zhengtong Du}{浙江大学软件工程专业博士研究生}{zh/}{%
+我的研究领域是 \textbf{AI for Math}。我希望用人工智能帮助数学家发现定理之间的联系，提出值得研究的猜想，并寻找证明或反例。}
 
 \cvsection{教育经历}
-\cvheading{浙江大学，博士研究生}{2025 年 3 月至今}
+\cvheading{浙江大学，软件工程专业博士研究生}{2025 年 3 月至今}
 \cvdetail{计算机科学与技术学院，\href{https://zjuvai.cn/}{可视分析与智能小组}，导师为\href{https://zjuvai.cn/authors/weichen/}{陈为教授}。}
 \cvspace
 \cvheading{浙江大学，计算数学}{2022 年 9 月至 2025 年 3 月}
@@ -21,12 +22,15 @@
 \paper{2025 年，2026 年 2 月修订}{代码}{模型}
 
 \cvsection{研究工作}
-\cvtopic{几何定理自动证明}
-我参与了 GenesisGeo 的数据集构建、符号推理引擎开发、模型训练和评测。我们为 100 万道几何题配上图形和可供机器检查的证明，用视觉语言模型提出辅助构造，再用符号推理引擎验证。GenesisGeo-2B 在 IMO-30 的 30 道题中解出了 29 道，在 IMO-95 的 95 道题中解出了 63 道。在\mbox{\href{https://arxiv.org/pdf/2509.21896v2\#page=17}{2008 年 IMO 第 6 题}}中，我们只用同一个圆上的两个辅助点就完成了证明。
+\cvtopic{数学发现与形式化}
+我希望用人工智能探索已有定理可以怎样推广，检验哪些条件不可缺少。我研究如何把猜想写成保留原意的 Lean 命题，再寻找证明或反例。\href{https://zhengtongdu.com/zh/\#example}{形式化示例}展示了量词顺序对命题含义的影响。
 \cvspace
 \cvtopic{数学检索}
 我研究如何用自然语言在 Lean 的 Mathlib 定理库中检索定理。等价命题的表述可能相差很大，一个量词的变化也可能改变命题的含义。模型需要区分这两类情形，找到证明所需的前提。
 \cvspace
+\cvtopic{定理自动证明}
+我参与了 GenesisGeo 的数据集构建、符号推理引擎开发、模型训练和评测。我们为 100 万道几何题配上图形和可供机器检查的证明。GenesisGeo-2B 在 IMO-30 的 30 道题中解出了 29 道，在 IMO-95 的 95 道题中解出了 63 道。
+\cvspace
 \cvtopic{人工智能与科学计算}
-我研究智能体能否为给定的微分方程选择合适的有限元离散方法，并通过逐步加密网格来检验这一选择。我尤其关注当计算得到的收敛阶与理论预期不符时，智能体能否找出原因。
+我研究智能体如何为微分方程选择有限元离散方法，通过逐步加密网格检验数值解，并在计算得到的收敛阶与理论预期不符时找出原因。
 \end{document}

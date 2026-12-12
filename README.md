@@ -1,6 +1,6 @@
 # Zhengtong Du · 杜政彤
 
-[English](https://zhengtongdu.github.io/) · [中文](https://zhengtongdu.github.io/zh/)
+[English](https://zhengtongdu.com/) · [中文](https://zhengtongdu.com/zh/)
 
 This is my academic homepage at Zhejiang University. GitHub Pages serves the static files in `docs/` on the `academic-homepage` branch.
 
@@ -10,7 +10,13 @@ Run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` from the repo
 
 The English and Chinese pages are in `docs/index.html` and `docs/zh/index.html`. Both share the stylesheet, scripts and fonts in `docs/assets/`. The page content, CVs and bibliography work without JavaScript.
 
-## Geometry
+## AI for Math
+
+The [interactive example](https://zhengtongdu.com/#example) presents a question about primes in natural language, LaTeX and Lean. Swapping the quantifiers changes the claim. The [Lean file](docs/assets/Primes.lean) contains a proof of the original statement and a proof of the negation of the swapped statement. Both were checked locally with Lean 4.15.0 and [Mathlib](https://github.com/leanprover-community/mathlib4/tree/9837ca9d65d9de6fad1ef4381750ca688774e608).
+
+Run `lake env lean /path/to/Primes.lean` inside a project with this version of Mathlib. The browser displays the checked examples without sending data to a server for inference.
+
+## GenesisGeo
 
 The interactive figure follows the formal construction in [Appendix A of GenesisGeo](https://arxiv.org/pdf/2509.21896v2#page=18). Drag point C or use the slider to vary the quadrilateral. Select **Auxiliary points** to see the circle through O, W and C.
 
@@ -26,4 +32,4 @@ latexmk -xelatex -halt-on-error -outdir=build zhengtong-du.tex zhengtong-du-zh.t
 cp build/zhengtong-du.pdf build/zhengtong-du-zh.pdf ../docs/cv/
 ```
 
-The link preview and home screen icon are rendered from `preview/card.html` at 1200 × 630 and 180 × 180 pixels. Newsreader and Source Sans 3 are hosted locally under the SIL Open Font License. The font licenses accompany the files.
+The link preview and home screen icon are rendered from `preview/card.html` at 1200 × 630 and 180 × 180 pixels. Newsreader, Source Sans 3, JetBrains Mono and a subset of STIX Two Math are hosted locally under the SIL Open Font License. The font licenses accompany the files.

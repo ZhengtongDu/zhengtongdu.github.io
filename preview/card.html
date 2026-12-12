@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zhengtong Du · Link preview</title>
   <link rel="stylesheet" href="../docs/assets/site.css">
+  <link rel="stylesheet" href="../docs/assets/proof.css">
   <style>
     .card {
       width: 1200px;
@@ -42,22 +43,28 @@
       place-items: center;
       background: var(--page);
     }
+    .math { text-align: center; font: 38px/1.6 "STIX Math", serif; color: var(--ink); }
+    .math .symbols { display: flex; justify-content: space-evenly; font-size: 50px; }
+    .math p { margin-top: .26em; font-size: 55px; }
   </style>
 </head>
 <body>
   <main class="card">
     <div class="affiliation">
       <img src="../docs/assets/mark.svg" width="55" height="55" alt="">
-      PhD student · Zhejiang University
+      AI for Math · Zhejiang University
     </div>
     <div class="name">
       <h1>Zhengtong Du</h1>
       <p lang="zh-Hans">杜政彤</p>
     </div>
-    <img src="../docs/assets/imo-2008-p6.svg" width="455" height="320" alt="Geometry of the two incircles">
+    <div class="math">
+      <div class="symbols"><span class="all">∀ 𝑛 ∈ ℕ,</span><span class="some">∃ 𝑝 ∈ ℙ,</span></div>
+      <p>𝑛 &lt; 𝑝</p>
+    </div>
     <div class="interests">
-      <span>Automated reasoning</span><b>·</b>
-      <span>Mathematical retrieval</span><b>·</b>
+      <span>Mathematical discovery</span><b>·</b>
+      <span>Formal reasoning</span><b>·</b>
       <span>Scientific computing</span>
     </div>
   </main>

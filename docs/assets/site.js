@@ -7,13 +7,14 @@
   const toggle = figure.querySelector(".toggle");
   const reset = figure.querySelector(".reset");
   const lang = document.querySelector(".language");
-  const anchors = new Set(["#publications", "#research", "#education", "#construction", "#profile"]);
+  const anchors = new Set(["#publications", "#research", "#education", "#construction", "#example", "#profile"]);
   const languageTarget = lang.getAttribute("href");
 
   // 切换语言时保留读者打开的章节。
   function updateLanguageLink() {
     const hash = location.hash;
     lang.setAttribute("href", languageTarget + (anchors.has(hash) ? hash : ""));
+    if (hash === "#construction") figure.closest("details").open = true;
   }
   updateLanguageLink();
   window.addEventListener("hashchange", updateLanguageLink);
@@ -113,12 +114,6 @@
     toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
     draw();
   });
-  for (const link of document.querySelectorAll('a[href="#construction"]')) {
-    link.addEventListener("click", () => {
-      toggle.setAttribute("aria-expanded", "true");
-      draw();
-    });
-  }
   reset.addEventListener("click", () => {
     range.value = range.defaultValue;
     toggle.setAttribute("aria-expanded", "false");
