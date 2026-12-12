@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zhengtong Du · Link preview</title>
+  <link rel="stylesheet" href="../docs/assets/site.css">
+  <style>
+    .card {
+      width: 1200px;
+      height: 630px;
+      background: var(--page);
+      padding: 62px 72px 55px;
+      display: grid;
+      grid-template-columns: 57% auto;
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+    }
+    .affiliation, .interests {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 30px;
+      color: var(--link);
+      font-weight: 500;
+    }
+    .card h1 { font-size: 90px; margin: 0; }
+    .name p { font: 500 46px/1.45 var(--serif); color: var(--sub); letter-spacing: .07em; }
+    .interests {
+      border-top: 2px solid var(--line);
+      padding-top: 30px;
+      justify-content: space-between;
+      color: var(--ink);
+      font-size: 31px;
+    }
+    .interests b { font-weight: 400; color: var(--accent); }
+    .icon {
+      width: 180px;
+      height: 180px;
+      display: grid;
+      place-items: center;
+      background: var(--page);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="affiliation">
+      <img src="../docs/assets/mark.svg" width="55" height="55" alt="">
+      PhD student · Zhejiang University
+    </div>
+    <div class="name">
+      <h1>Zhengtong Du</h1>
+      <p lang="zh-Hans">杜政彤</p>
+    </div>
+    <img src="../docs/assets/imo-2008-p6.svg" width="455" height="320" alt="Geometry of the two incircles">
+    <div class="interests">
+      <span>Automated reasoning</span><b>·</b>
+      <span>Mathematical retrieval</span><b>·</b>
+      <span>Scientific computing</span>
+    </div>
+  </main>
+  <div class="icon"><img src="../docs/assets/mark.svg" width="139" height="139" alt=""></div>
+</body>
+</html>

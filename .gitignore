@@ -1,0 +1,8 @@
+.DS_Store
+cv/build/
+*.aux
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk

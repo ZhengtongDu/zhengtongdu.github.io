@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 352" fill="none">
+  <style>
+    svg { color: #203e4b }
+    .circle { stroke: #197571; fill: #197571; fill-opacity: .07 }
+    .key { color: #bd4424 }
+    text { font: italic 21px Georgia, serif; fill: currentColor }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #dbe9e6 }
+      .circle { stroke: #72c9bb; fill: #72c9bb }
+      .key { color: #ffa07b }
+    }
+  </style>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 5" opacity=".6">
+      <path d="M127.74 85.21 264.12 66.04 M237.15 290.97 362.51 151.75 M265.95 118.50 268.92 203.67 M265.95 118.50 185.37 90.76"/>
+      <path d="M145 208 226.45 114.50"/>
+    </g>
+    <g stroke-width="2" class="circle">
+      <circle cx="145" cy="208" r="124"/>
+      <circle cx="359.02" cy="94.20" r="41.10"/>
+      <circle cx="283.07" cy="105.83" r="17.55"/>
+    </g>
+    <path stroke="currentColor" stroke-width="1.8" d="M264.12 66.04 465.11 37.79 362.51 151.75 265.95 118.50 Z M264.12 66.04 362.51 151.75"/>
+    <path stroke="currentColor" stroke-width="2.4" class="key" d="M340.65 57.44 226.45 114.50 352.49 134.78"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="145" cy="208" r="3.3"/>
+    <circle cx="264.12" cy="66.04" r="3.5"/>
+    <circle cx="465.11" cy="37.79" r="3.5"/>
+    <circle cx="362.51" cy="151.75" r="3.5"/>
+    <circle cx="265.95" cy="118.50" r="3.5"/>
+    <circle cx="226.45" cy="114.50" r="5" class="key"/>
+  </g>
+  <text x="122" y="227">O</text>
+  <text x="249" y="54">A</text>
+  <text x="472" y="34">B</text>
+  <text x="372" y="169">C</text>
+  <text x="272" y="143">D</text>
+  <text x="202" y="137" class="key">K</text>
+</svg>

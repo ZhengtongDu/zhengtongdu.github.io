@@ -1,0 +1,48 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper,fontset=fandol,scheme=plain]{ctexart}
+\input{layout.tex}
+\hypersetup{pdftitle={Zhengtong Du — Academic CV},pdfsubject={AI for mathematics and scientific computing},pdflang={en}}
+\begin{document}
+\fontsize{11.2pt}{16.25pt}\selectfont
+\hyphenpenalty=10000
+\raggedright
+\renewcommand{\cvspace}{\par\vspace{11pt}}
+\cvfoot{Zhengtong Du\quad\textbar\quad Academic CV}{December 2026}
+\cvheader{Zhengtong Du}{杜政彤}{PhD student, Zhejiang University}{}{%
+  My research connects automated theorem proving, mathematical retrieval and scientific
+  computing. I focus on how to check the mathematical reasoning of AI systems.}
+
+\cvsection{Education}
+\cvheading{Zhejiang University, PhD student}{Mar 2025 -- present}
+\cvdetail{College of Computer Science and Technology,
+  \href{https://zjuvai.cn/}{Visual Analytics and Intelligence Group}.\par
+  Advised by \href{https://zjuvai.cn/authors/weichen/}{Prof. Wei Chen}.}
+\cvspace
+\cvheading{Zhejiang University, Computational Mathematics}{Sep 2022 -- Mar 2025}
+\cvdetail{Master's studies with Prof.~Qinghai~Zhang.
+  Transferred to the PhD program.}
+\cvspace
+\cvheading{Zhejiang University, BSc in Information and Computing Science}{Sep 2017 -- Jun 2021}
+
+\cvsection{Preprint}
+\paper{2025, revised Feb 2026}{Code}{Model}
+
+\cvsection{Selected research}
+\cvtopic{Automated geometry theorem proving}
+I contributed to data generation, the symbolic prover, model training and evaluation for
+GenesisGeo. We paired one million geometry problems with diagrams and machine-checkable
+proofs. A vision-language model proposes auxiliary constructions and the prover checks
+their consequences. GenesisGeo-2B solved 29 of 30 problems on IMO-30 and 63 of 95 on IMO-95.
+Our \href{https://arxiv.org/pdf/2509.21896v2\#page=17}{solution to IMO 2008 Problem 6}
+uses two auxiliary points on a single circle.
+\cvspace
+\cvtopic{Mathematical retrieval}
+I study how to retrieve theorems from Lean's Mathlib using natural language. Equivalent
+statements can look quite different, while changing a single quantifier can alter a theorem.
+I test whether models distinguish these cases and find the premises a proof needs.
+\cvspace
+\cvtopic{AI for scientific computing}
+I investigate whether an AI agent can choose a finite element discretization for a
+differential equation and test it on a sequence of meshes. One question is whether the
+agent can explain why a numerical solution converges more slowly than expected.
+\end{document}

@@ -1,0 +1,76 @@
+\usepackage[left=19mm,right=19mm,top=18mm,bottom=19mm,footskip=27pt]{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,
+ BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,
+ BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\definecolor{ink}{HTML}{152F40}
+\definecolor{body}{HTML}{243944}
+\definecolor{muted}{HTML}{465F6A}
+\definecolor{teal}{HTML}{076B66}
+\definecolor{rulecolor}{HTML}{B7C9C7}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+ pdfauthor={Zhengtong Du},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.45pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height \footrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\headheight}{15pt}
+\frenchspacing
+
+\newcommand{\cvheader}[5]{%
+  \color{body}
+  \begin{minipage}[c]{.59\linewidth}
+    {\color{ink}\fontsize{29pt}{36pt}\selectfont\bfseries #1}%
+    \hspace{9pt}{\color{muted}\fontsize{15pt}{19pt}\selectfont #2}\par
+    \vspace{5pt}
+    {\fontsize{11pt}{15pt}\selectfont #3}
+  \end{minipage}\hfill%
+  \begin{minipage}[c]{.40\linewidth}
+    \raggedleft\sffamily\fontsize{10pt}{15.3pt}\selectfont
+    \href{mailto:zhengtongdu@zju.edu.cn}{zhengtongdu@zju.edu.cn}\par
+    \href{https://zhengtongdu.github.io/#4}{zhengtongdu.github.io}\par
+    \href{https://github.com/ZhengtongDu}{github.com/ZhengtongDu}
+  \end{minipage}\par
+  \vspace{11pt}{\color{teal}\hrule height 1pt}\vspace{10pt}
+  #5\par
+}
+\newcommand{\cvfoot}[2]{%
+  \fancyfoot[L]{\sffamily\color{muted}\fontsize{9pt}{11pt}\selectfont #1}%
+  \fancyfoot[R]{\sffamily\color{muted}\fontsize{9pt}{11pt}\selectfont #2}%
+}
+\newcommand{\cvsection}[1]{%
+  \par\vspace{17pt}
+  {\color{ink}\fontsize{15pt}{19pt}\selectfont\bfseries #1\par}%
+  \vspace{5pt}{\color{rulecolor}\hrule height .5pt}\vspace{8pt}
+}
+\newcommand{\cvheading}[2]{%
+  {\color{ink}\bfseries\fontsize{11.5pt}{15pt}\selectfont #1}%
+  \hfill{\color{muted}\sffamily\fontsize{9.5pt}{13pt}\selectfont #2}\par
+}
+\newcommand{\cvdetail}[1]{%
+  {\color{muted}\fontsize{10.4pt}{14pt}\selectfont #1\par}
+}
+\newcommand{\cvspace}{\par\vspace{8.5pt}}
+\newcommand{\cvtopic}[1]{%
+  {\color{ink}\bfseries\fontsize{11.5pt}{15pt}\selectfont #1\par}\vspace{1pt}
+}
+\newcommand{\paper}[3]{%
+  \cvheading{\href{https://arxiv.org/abs/2509.21896}{GenesisGeo: Technical Report}}{#1}%
+  \vspace{2pt}
+  \cvdetail{\raggedright Minfeng~Zhu, Zi~Wang, Sizhe~Ji, \textbf{Zhengtong~Du}, Shengqiang~Tai, Junming~Ke,
+    Xiao~Deng, Zanlang~Yin, Xiuqi~Huang, Heyu~Wang, Wei~Chen.}
+  \vspace{5pt}
+  {\sffamily\fontsize{9.8pt}{13pt}\selectfont
+    \href{https://arxiv.org/abs/2509.21896}{arXiv:2509.21896}\quad
+    \href{https://arxiv.org/pdf/2509.21896v2}{PDF}\quad
+    \href{https://github.com/ZJUVAI/GenesisGeo}{#2}\quad
+    \href{https://huggingface.co/ZJUVAI/GenesisGeo-2B}{#3}\par}
+}
