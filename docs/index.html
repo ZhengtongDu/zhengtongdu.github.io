@@ -26,8 +26,9 @@
   <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="assets/proof.css">
-  <script src="assets/proof.js" defer></script>
+  <link rel="stylesheet" href="assets/proof.css?v=2">
+  <script src="assets/orbit.js" defer></script>
+  <script src="assets/proof.js?v=2" defer></script>
   <script src="assets/geometry.js" defer></script>
   <script src="assets/site.js" defer></script>
   <script type="application/ld+json">
@@ -86,17 +87,34 @@
       </div>
 
       <section class="proof" id="example" aria-label="From a mathematical question to a Lean proof">
-        <div class="stages" role="group" aria-label="Choose a representation" hidden>
-          <button type="button" aria-controls="expression" aria-pressed="true">Question</button>
-          <span aria-hidden="true">→</span>
-          <button type="button" aria-controls="expression" aria-pressed="false">LaTeX</button>
-          <span aria-hidden="true">→</span>
-          <button type="button" aria-controls="expression" aria-pressed="false">Lean 4</button>
+        <div class="playbar" hidden>
+          <div class="stages" role="group" aria-label="Choose a representation">
+            <button type="button" aria-controls="expression" aria-pressed="true">Question</button>
+            <span aria-hidden="true">→</span>
+            <button type="button" aria-controls="expression" aria-pressed="false">LaTeX</button>
+            <span aria-hidden="true">→</span>
+            <button type="button" aria-controls="expression" aria-pressed="false">Lean 4</button>
+          </div>
+          <button class="playback" type="button" aria-label="Pause autoplay">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle class="track" cx="18" cy="18" r="15"/>
+              <circle class="progress" cx="18" cy="18" r="15" pathLength="1" transform="rotate(-90 18 18)"/>
+              <path class="pause-icon" d="M14 12.5h3v11h-3zm5 0h3v11h-3z"/>
+              <path class="play-icon" d="M14.5 11.5 25 18l-10.5 6.5z"/>
+            </svg>
+          </button>
         </div>
-        <div class="quantifiers" aria-hidden="true">
-          <span class="all">∀ 𝑛 ∈ ℕ,</span><span class="some">∃ 𝑝 ∈ ℙ,</span><span>𝑛 &lt; 𝑝</span>
+        <div class="orbit">
+          <canvas aria-hidden="true" width="500" height="252"></canvas>
+          <div class="quantifiers" aria-hidden="true">
+            <span class="all">∀ 𝑛 ∈ ℕ,</span><span class="some">∃ 𝑝 ∈ ℙ,</span><span>𝑛 &lt; 𝑝</span>
+          </div>
+          <button type="button" class="sample" aria-label="Try another number" hidden>
+            <span class="natural" aria-hidden="true"></span>
+            <span class="prime" aria-hidden="true"></span>
+          </button>
         </div>
-        <div id="expression" aria-live="polite" aria-atomic="true">
+        <div id="expression" aria-live="off" aria-atomic="true">
           <div class="question">
             <p>For every natural number <i>n</i>, is there a prime <i>p</i> greater than <i>n</i>?</p>
             <p><strong>Yes.</strong> Any prime factor of <i>n</i>! + 1 exceeds <i>n</i>.</p>

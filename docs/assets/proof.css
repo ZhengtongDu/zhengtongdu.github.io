@@ -19,16 +19,29 @@
   font-size: 1rem;
   --math: "STIX Math", "STIX Two Math", "Cambria Math", serif;
 }
-.stages, .proof-actions, .proof-actions button, .quantifiers { display: flex; align-items: center; }
-.stages {
-  width: 100%;
-  justify-content: space-between;
+@media screen and (min-width: 55.01rem) {
+  .intro { padding-block: 2.15rem 2.25rem; }
+}
+@media screen and (max-width: 38rem) {
+  .intro { padding-top: 2.15rem; gap: 1.45rem; }
+}
+.playbar, .stages, .proof-actions, .proof-actions button, .quantifiers { display: flex; align-items: center; }
+.playbar {
+  gap: 4cqi;
   border-bottom: 1px solid var(--line);
 }
+.playback { width: 44px; height: 46px; flex: none; display: grid; place-items: center; }
+.playback svg { width: 32px; height: 32px; fill: currentColor; }
+.playback circle { fill: none; stroke-width: 1.8; }
+.playback .track { stroke: var(--line); }
+.playback .progress { stroke: currentColor; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; }
+.playback .play-icon, .proof[data-auto="off"] .pause-icon { display: none; }
+.proof[data-auto="off"] .play-icon { display: block; }
+.stages { flex: 1; justify-content: space-between; }
 .stages > span { color: var(--sub); font-family: var(--math); font-size: 1.25rem; }
 .stages button {
   min-height: 48px;
-  padding-inline: .85rem;
+  padding-inline: .55rem;
   font-weight: 530;
   color: var(--sub);
   font-size: 1.075rem;
@@ -44,15 +57,48 @@
 }
 .stages button[aria-pressed="true"] { color: var(--link); font-weight: 685; }
 .stages button[aria-pressed="true"]::after { transform: scaleX(1); }
+.orbit { position: relative; }
+.orbit canvas { display: none; }
+.proof.ready .orbit {
+  margin-block: .85rem .35rem;
+  aspect-ratio: 500/252;
+  isolation: isolate;
+}
+.proof.ready .orbit canvas, .sample, .proof.ready .quantifiers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.proof.ready .orbit canvas { display: block; pointer-events: none; }
+.sample { color: var(--link); border-radius: 50%; }
+.sample span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  color: var(--page);
+  background-color: var(--link);
+  width: max(7.45cqi, 22px);
+  aspect-ratio: 1;
+  font: 600 clamp(.81rem, 3.8cqi, 1.12rem)/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--page);
+}
+.sample .prime { background-color: var(--accent); }
+.sample:focus-visible { border-radius: 50%; outline-offset: 2px; }
 .proof .quantifiers {
   justify-content: center;
-  gap: .47em;
+  gap: .37em;
   font: 400 2rem/1.18 var(--math);
-  font-size: min(8.25cqi, 2.6rem);
-  padding: 1.12em 0 1em;
+  font-size: min(8cqi, 2.55rem);
+  padding-block: 1em;
   color: var(--ink);
   white-space: nowrap;
 }
+.proof.ready .quantifiers { font-size: 6cqi; padding: 0; }
 .quantifiers span { display: inline-block; }
 .all, .declaration { color: var(--link); }
 .some { color: var(--accent); }
@@ -60,8 +106,8 @@
 #expression {
   display: grid;
   align-items: center;
-  min-height: 188px;
-  min-height: clamp(183px, 44cqi, 205px);
+  min-height: 203px;
+  min-height: clamp(191px, 47cqi, 210px);
 }
 .question {
   display: grid;
@@ -96,7 +142,14 @@
   color: var(--ink);
 }
 .source code { font: inherit; }
-.source code span { display: block; }
+.source code > span { display: block; }
+.source code b { font-weight: 580; }
+.question .number-n, .question .number-p {
+  font-family: "Source Sans 3", var(--math);
+  white-space: nowrap;
+}
+.question .number-n { color: var(--link); }
+.question .number-p { color: var(--accent); }
 .annotation { padding: .65rem .7rem .9rem; font-size: .97rem; }
 .annotation:lang(zh) { font-size: .915rem; }
 .proof[data-stage="1"] pre { font-size: clamp(.84rem, 3.95cqi, 1.04rem); }
@@ -119,6 +172,7 @@
 }
 @media (hover: hover) {
   .proof button:hover, .paper-demo summary:hover { color: var(--accent); }
+  .sample:hover span { box-shadow: 0 0 0 2px var(--page), 0 0 0 3px var(--hint); }
 }
 @media (max-width: 55rem) {
   .proof { align-self: center; width: min(100%, 480px); }
@@ -129,16 +183,23 @@
   .stages button { font-size: .99rem; padding-inline: .5rem; }
   .stages button:lang(zh) { font-size: .93rem; }
   .source pre { padding-inline: 0; font-size: clamp(.735rem, 3.7cqi, .875rem); }
-  .annotation, .annotation:lang(zh) { font-size: .865rem; padding-inline: 0; }
-  .question { padding-inline: .34rem; }
+  .annotation, .annotation:lang(zh) { font-size: .865rem; padding: .45rem 0 .5rem; }
+  .question { padding: .25rem .34rem .85rem; }
+  #expression { min-height: clamp(174px, calc(38.85cqi + 39px), 188px); }
   .question p:last-child { font-size: 1rem; }
   .question p:last-child:lang(zh) { font-size: .91rem; }
 }
 @container (max-width: 320px) {
   .proof-actions button, .lean-source { font-size: .875rem; }
   .proof-actions button:lang(zh), .lean-source:lang(zh) { font-size: .86rem; }
-  .stages button { padding-inline: .4rem; }
-  #expression { min-height: 189px; }
+  .stages button { padding-inline: .22rem; font-size: .93rem; }
+  .playbar { gap: .25rem; }
+  .playback svg { width: 29px; height: 29px; }
+  #expression { min-height: 180px; }
+}
+@media (forced-colors: active) {
+  .sample span { border: 2px solid ButtonText; }
+  .stages button[aria-pressed="true"] { text-decoration: underline; }
 }
 @media print {
   .proof, .paper-demo { display: none; }
