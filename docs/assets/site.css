@@ -112,10 +112,30 @@ button, a { touch-action: manipulation; }
 .language:lang(zh) { font-size: .94rem; letter-spacing: .05em; }
 .intro {
   display: grid;
-  grid-template-columns: 1.23fr 1fr;
-  gap: clamp(36px, 5vw, 78px);
+  grid-template-columns: 1.13fr minmax(0, 1fr);
+  gap: clamp(24px, 3.3vw, 50px);
   align-items: center;
-  padding: 3.45rem 0 3.55rem;
+  padding: 2.15rem 0 2.25rem;
+}
+.attractor {
+  width: min(100%, 510px);
+  aspect-ratio: 11 / 10;
+  margin-inline: auto;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.attractor canvas, .attractor img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.attractor canvas { cursor: grab; touch-action: pan-y; }
+.attractor canvas:active { cursor: grabbing; }
+@media (prefers-color-scheme: dark) {
+  .attractor img { filter: invert(1) hue-rotate(180deg); }
 }
 .about { padding-bottom: 1.35rem; }
 h1 {
@@ -135,7 +155,7 @@ h1 span {
 }
 .about p { font-size: clamp(1.17rem, 1.55vw, 1.33rem); line-height: 1.53; max-width: 29em; }
 .about p + p { margin-top: .93em; }
-.about a:lang(zh) { white-space: nowrap; }
+.about a:lang(zh), .degree { white-space: nowrap; }
 .contacts {
   flex-wrap: wrap;
   font-family: "Source Sans 3", "Contact Fallback", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
@@ -290,6 +310,10 @@ html:lang(zh) .resources a { font-size: 1rem; }
   .paper h3 { font-size: 1.68rem; }
   .studies h3 { font-size: 1.29rem; }
 }
+@media (min-width: 55.01rem) and (max-width: 58rem) {
+  .contacts { column-gap: .85rem; }
+  .contacts .cv { padding-inline: .72rem; }
+}
 @media (max-width: 55rem) {
   .wrap { width: min(88%, 660px); }
   .mast { padding: .85rem 0; }
@@ -315,7 +339,7 @@ html:lang(zh) .resources a { font-size: 1rem; }
   .mast .language { margin-left: auto; padding-left: .55rem; }
   .language::before { display: none; }
   .language:lang(zh) { font-size: .865rem; letter-spacing: 0; }
-  .intro { padding: 2.8rem 0 2rem; gap: 2.1rem; }
+  .intro { padding: 2.15rem 0 1.75rem; gap: 1.45rem; }
   h1 { font-size: clamp(2.28rem, 9.55vw, 3.5rem); margin-bottom: .95rem; }
   h1:lang(zh) { font-size: clamp(2.4rem, 10.8vw, 3.35rem); }
   .about p { font-size: 1.14rem; }
@@ -372,7 +396,7 @@ html:lang(zh) .resources a { font-size: 1rem; }
 @media print {
   @page { margin: 16mm; }
   :root { color-scheme: light; --page: white; --text: #222; --ink: #172a35; --link: #145a57; --sub: #444; --accent: #9d391f; --line: #bbb; }
-  .mast, .contacts .cv, figure, footer, .out, .bib { display: none; }
+  .mast, .contacts .cv, .attractor, .proof-note, figure, footer, .out, .bib { display: none; }
   .wrap { width: 100%; margin: 0; }
   .intro, .section { padding: 14pt 0; display: block; }
   .intro, .about { padding-top: 0; padding-bottom: 0; }

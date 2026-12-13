@@ -10,13 +10,19 @@ Run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` from the repo
 
 The English and Chinese pages are in `docs/index.html` and `docs/zh/index.html`. Both share the stylesheet, scripts and fonts in `docs/assets/`. The page content, CVs and bibliography work without JavaScript.
 
+## Lorenz attractor
+
+The homepage uses Canvas 2D to draw a rotating projection of the Lorenz system. The fourth-order Runge–Kutta integrator in `docs/assets/lorenz.js` uses a fixed step of 0.006 and advances 192 steps per second. It keeps 4,501 points on screen and projects one more second of the trajectory to keep the outer loops in view.
+
+Hover to pause, drag to rotate and click to skip ahead. With the canvas focused, use the arrow keys to turn the view, Home to recenter, Enter to advance and Space to toggle playback. The animation stops offscreen and respects reduced motion.
+
 ## AI for Math
 
 The [interactive example](https://zhengtongdu.com/#example) presents a question about primes in natural language, LaTeX and Lean. Swapping the quantifiers changes the claim. The [Lean file](docs/assets/Primes.lean) contains a proof of the original statement and a proof of the negation of the swapped statement. Both were checked locally with Lean 4.15.0 and [Mathlib](https://github.com/leanprover-community/mathlib4/tree/9837ca9d65d9de6fad1ef4381750ca688774e608).
 
 Run `lake env lean /path/to/Primes.lean` inside a project with this version of Mathlib. The browser displays the checked examples without sending data to a server for inference.
 
-The example cycles through the question, LaTeX and Lean, then swaps the quantifiers. Hover over it or move keyboard focus into it to pause. Select the moving numbers to try another example. The circular button toggles autoplay. Touch input pauses the cycle for 12 seconds after the last interaction. Autoplay starts disabled when the device requests reduced motion.
+The example loads when expanded under “Formalization and theorem retrieval” or opened from the CV. It cycles through the question, LaTeX and Lean, then swaps the quantifiers. Hover over it or move keyboard focus into it to pause. Select the moving numbers to try another example. The circular button toggles autoplay.
 
 ## GenesisGeo
 

@@ -7,14 +7,34 @@
   const toggle = figure.querySelector(".toggle");
   const reset = figure.querySelector(".reset");
   const lang = document.querySelector(".language");
-  const anchors = new Set(["#publications", "#research", "#education", "#construction", "#example", "#profile"]);
+  const anchors = new Set(["#publications", "#research", "#education", "#construction", "#example", "#profile", "#lorenz"]);
   const languageTarget = lang.getAttribute("href");
+  const proof = document.querySelector(".proof-note");
+  const assets = new URL(".", document.currentScript.src);
+  let started = false;
+
+  // 展开示例后再加载素数动画，按依赖顺序执行两个脚本。
+  function loadExample() {
+    if (!proof.open || started) return;
+    started = true;
+    for (const path of ["orbit.js", "proof.js?v=2"]) {
+      const script = document.createElement("script");
+      script.async = false;
+      script.src = new URL(path, assets).href;
+      document.head.append(script);
+    }
+  }
+  proof.addEventListener("toggle", loadExample);
 
   // 切换语言时保留读者打开的章节。
   function updateLanguageLink() {
     const hash = location.hash;
     lang.setAttribute("href", languageTarget + (anchors.has(hash) ? hash : ""));
     if (hash === "#construction") figure.closest("details").open = true;
+    if (hash === "#example") {
+      proof.open = true;
+      loadExample();
+    }
   }
   updateLanguageLink();
   window.addEventListener("hashchange", updateLanguageLink);

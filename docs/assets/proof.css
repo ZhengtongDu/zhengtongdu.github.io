@@ -19,12 +19,12 @@
   font-size: 1rem;
   --math: "STIX Math", "STIX Two Math", "Cambria Math", serif;
 }
-@media screen and (min-width: 55.01rem) {
-  .intro { padding-block: 2.15rem 2.25rem; }
-}
-@media screen and (max-width: 38rem) {
-  .intro { padding-top: 2.15rem; gap: 1.45rem; }
-}
+.proof-note { margin-top: .4rem; }
+.proof-note summary { color: var(--link); font-size: 1rem; font-weight: 540; padding: .3em 0; cursor: pointer; width: fit-content; }
+.proof-note summary::marker { font-size: .76em; }
+.proof-note summary:hover { color: var(--accent); }
+.proof-note .proof { margin: 1rem auto; width: min(100%, 465px); }
+.proof-note .proof p { margin-top: 0; }
 .playbar, .stages, .proof-actions, .proof-actions button, .quantifiers { display: flex; align-items: center; }
 .playbar {
   gap: 4cqi;

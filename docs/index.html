@@ -18,20 +18,18 @@
   <meta property="og:title" content="Zhengtong Du 杜政彤 · Zhejiang University">
   <meta property="og:description" content="AI for Math · PhD student in Software Engineering at Zhejiang University.">
   <meta property="og:url" content="https://zhengtongdu.com/">
-  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png?v=lorenz">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Zhengtong Du, Zhejiang University. From a mathematical conjecture to a proof in Lean.">
+  <meta property="og:image:alt" content="Zhengtong Du, Zhejiang University, with a teal and copper trajectory of the Lorenz attractor.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/stix-math.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css?v=2">
-  <link rel="stylesheet" href="assets/proof.css?v=3">
-  <script src="assets/orbit.js" defer></script>
-  <script src="assets/proof.js?v=2" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=3">
+  <link rel="stylesheet" href="assets/proof.css?v=4">
+  <script src="assets/lorenz.js" defer></script>
   <script src="assets/geometry.js" defer></script>
-  <script src="assets/site.js" defer></script>
+  <script src="assets/site.js?v=2" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -87,6 +85,29 @@
         </div>
       </div>
 
+      <div class="attractor">
+        <canvas id="lorenz" role="img" tabindex="0" width="1100" height="1000"
+          aria-label="Lorenz attractor. Hover to pause, drag or use the arrow keys to rotate, click to advance, press Space to pause or resume, and Home to reset the view."></canvas>
+        <noscript><img src="assets/lorenz.png" alt="Two wings of the Lorenz attractor"></noscript>
+      </div>
+    </div>
+
+    <section class="section" id="research" aria-labelledby="research-title">
+      <h2 id="research-title">Research</h2>
+      <div class="topics">
+        <div>
+          <h3>Mathematical discovery</h3>
+          <p>What makes a conjecture worth proving? I’m interested in whether AI can find
+            a common generalization of several theorems or identify a lemma that shortens
+            more than one proof.</p>
+        </div>
+        <div>
+          <h3>Formalization and theorem retrieval</h3>
+          <p>When translating a statement into Lean, a change in quantifier order
+            can turn a theorem into a false claim. I study how to preserve meaning across
+            representations and retrieve the premises needed for a proof.</p>
+          <details class="proof-note">
+            <summary>Explore quantifier order in Lean</summary>
       <section class="proof" id="example" aria-label="From a mathematical question to a Lean proof">
         <div class="playbar" hidden>
           <div class="stages" role="group" aria-label="Choose a representation">
@@ -135,22 +156,7 @@
           <a class="lean-source" href="assets/Primes.lean" download>Lean source ↓</a>
         </div>
       </section>
-    </div>
-
-    <section class="section" id="research" aria-labelledby="research-title">
-      <h2 id="research-title">Research</h2>
-      <div class="topics">
-        <div>
-          <h3>Mathematical discovery</h3>
-          <p>What makes a conjecture worth proving? I’m interested in whether AI can find
-            a common generalization of several theorems or identify a lemma that shortens
-            more than one proof.</p>
-        </div>
-        <div>
-          <h3>Formalization and theorem retrieval</h3>
-          <p>When translating a statement into Lean, a change in <a href="#example">quantifier order</a>
-            can turn a theorem into a false claim. I study how to preserve meaning across
-            representations and retrieve the premises needed for a proof.</p>
+          </details>
         </div>
         <div>
           <h3>Scientific computing</h3>
