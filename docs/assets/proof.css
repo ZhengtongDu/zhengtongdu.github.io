@@ -57,14 +57,17 @@
 }
 .stages button[aria-pressed="true"] { color: var(--link); font-weight: 685; }
 .stages button[aria-pressed="true"]::after { transform: scaleX(1); }
-.orbit { position: relative; }
-.orbit canvas { display: none; }
-.proof.ready .orbit {
+/* 首次绘制时为播放栏和轨迹保留空间。 */
+.proof:not(.ready)::before { content: ""; display: block; height: 49px; }
+.proof:not(.ready) .proof-actions { justify-content: flex-end; }
+.orbit {
+  position: relative;
   margin-block: .85rem .35rem;
   aspect-ratio: 500/252;
   isolation: isolate;
 }
-.proof.ready .orbit canvas, .sample, .proof.ready .quantifiers {
+.orbit canvas { display: none; }
+.proof.ready .orbit canvas, .sample, .proof .quantifiers {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -93,12 +96,15 @@
   justify-content: center;
   gap: .37em;
   font: 400 2rem/1.18 var(--math);
-  font-size: min(8cqi, 2.55rem);
-  padding-block: 1em;
+  font-size: 6cqi;
   color: var(--ink);
   white-space: nowrap;
 }
-.proof.ready .quantifiers { font-size: 6cqi; padding: 0; }
+@media (scripting: none) {
+  .proof:not(.ready)::before { display: none; }
+  .orbit { aspect-ratio: auto; }
+  .proof .quantifiers { position: relative; font-size: min(8cqi, 2.55rem); padding-block: 1em; }
+}
 .quantifiers span { display: inline-block; }
 .all, .declaration { color: var(--link); }
 .some { color: var(--accent); }

@@ -14,6 +14,14 @@
   font-display: swap;
 }
 
+/* 联系方式不换行时，首屏的动画位置不会随字体加载改变。 */
+@font-face {
+  font-family: "Contact Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 92%;
+  unicode-range: U+0020-007E;
+}
+
 :root {
   color-scheme: light dark;
   --page: #fafaf6;
@@ -130,6 +138,7 @@ h1 span {
 .about a:lang(zh) { white-space: nowrap; }
 .contacts {
   flex-wrap: wrap;
+  font-family: "Source Sans 3", "Contact Fallback", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   column-gap: clamp(18px, 2.05vw, 34px);
   row-gap: .3rem;
   margin-top: 1.6rem;
