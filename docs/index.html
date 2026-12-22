@@ -8,6 +8,10 @@
   <meta name="author" content="Zhengtong Du">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Zhengtong Du 杜政彤 · AI for Math · Zhejiang University</title>
+  <script>
+    document.documentElement.classList.add("js");
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="canonical" href="https://zhengtongdu.com/">
@@ -25,11 +29,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css?v=3">
-  <link rel="stylesheet" href="assets/proof.css?v=4">
-  <script src="assets/lorenz.js" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=4">
+  <link rel="stylesheet" href="assets/proof.css?v=5">
   <script src="assets/geometry.js" defer></script>
-  <script src="assets/site.js?v=2" defer></script>
+  <script src="assets/site.js?v=3" defer></script>
+  <script src="assets/motion.js" defer></script>
+  <script src="assets/field.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -50,9 +55,10 @@
 </head>
 <body id="top">
   <a class="skip" href="#profile">Skip to content</a>
-  <header class="mast wrap">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <header class="mast"><div class="wrap">
     <a class="mark" href="#top" aria-label="Zhengtong Du, home">
-      <img src="assets/mark.svg" width="42" height="42" alt="">
+      <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><path pathLength="1" d="M3 7 13 37 23 7M8 22h10"/><path pathLength="1" class="exists" d="M30 7h10v30H22M26 22h14"/></svg>
     </a>
     <nav aria-label="Main">
       <a href="#research">Research</a>
@@ -60,12 +66,20 @@
       <a href="#education">Education</a>
     </nav>
     <a class="language" lang="zh-Hans" hreflang="zh-Hans" href="zh/index.html">中文</a>
-  </header>
+    <div class="switches">
+      <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="play-icon" d="M8 5l11 7-11 7z"/></svg>
+      </button>
+      <button class="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="half" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+      </button>
+    </div>
+  </div></header>
 
   <main class="wrap" id="profile">
-    <div class="intro">
+    <div class="scene-row hero" data-scene>
       <div class="about">
-        <h1>Zhengtong Du <span lang="zh-Hans">杜政彤</span></h1>
+        <h1><span class="name">Zhengtong Du</span> <span class="alias" lang="zh-Hans">杜政彤</span></h1>
         <p>I’m a PhD student in Software Engineering at <a href="https://www.zju.edu.cn/english/">Zhejiang University</a>,
           advised by <a href="https://zjuvai.cn/authors/weichen/">Prof.&nbsp;Wei&nbsp;Chen</a>
           in the <a href="https://zjuvai.cn/">Visual Analytics and Intelligence Group</a>.</p>
@@ -85,23 +99,29 @@
         </div>
       </div>
 
-      <div class="attractor">
-        <canvas id="lorenz" role="img" tabindex="0" width="1100" height="1000"
-          aria-label="Lorenz attractor. Hover to pause, drag or use the arrow keys to rotate, click to advance, press Space to pause or resume, and Home to reset the view."></canvas>
-        <noscript><img src="assets/lorenz.png" alt="Two wings of the Lorenz attractor"></noscript>
-      </div>
+      <div class="stage" data-figure="lorenz">
+          <div class="space turnable" role="img" aria-label="Lorenz attractor drawn by moving particles. A cluster of nearby points spreads over both wings."></div>
+          <div class="note"><p>The copper points start almost together. The Lorenz equations pull them apart.</p><button class="act" type="button">Release another cluster</button></div>
+        </div>
+      <noscript><img class="still-image" src="assets/lorenz.png" alt="Lorenz attractor drawn by moving particles. A cluster of nearby points spreads over both wings."></noscript>
     </div>
 
-    <section class="section" id="research" aria-labelledby="research-title">
-      <h2 id="research-title">Research</h2>
-      <div class="topics">
-        <div>
+    <section id="research" aria-labelledby="research-title">
+      <h2 class="sr-only" id="research-title">Research</h2>
+      <div class="scene-row flip" data-scene>
+        <div class="words">
           <h3>Mathematical discovery</h3>
           <p>What makes a conjecture worth proving? I’m interested in whether AI can find
             a common generalization of several theorems or identify a lemma that shortens
             more than one proof.</p>
         </div>
-        <div>
+        <div class="stage" data-figure="ulam">
+          <div class="space turnable" role="img" aria-label="Integers from 41 arranged in a square spiral. The values of n² + n + 41 lie on one diagonal."></div>
+          <div class="note"><p class="ticker" aria-hidden="true">n = 0</p><p><i>n</i>² + <i>n</i> + 41 is prime for every <i>n</i> from 0 to 39. The pattern breaks at <i>n</i> = 40.</p></div>
+        </div>
+      </div>
+      <div class="scene-row" data-scene>
+        <div class="words">
           <h3>Formalization and theorem retrieval</h3>
           <p>When translating a statement into Lean, a change in quantifier order
             can turn a theorem into a false claim. I study how to preserve meaning across
@@ -158,16 +178,27 @@
       </section>
           </details>
         </div>
-        <div>
+        <div class="stage" data-figure="quantifiers">
+          <div class="space" role="img" aria-label="For all n there exists p with n less than p. The two quantifiers trade places."></div>
+          <div class="note"><p class="first"><strong>True.</strong> Every number has a larger prime.</p><p class="second"><strong>False.</strong> No single prime exceeds every number.</p><button class="act" type="button">Swap quantifiers</button></div>
+        </div>
+      </div>
+      <div class="scene-row flip" data-scene>
+        <div class="words">
           <h3>Scientific computing</h3>
           <p>I study how AI agents choose and test numerical methods for differential equations.
             For example, can an agent explain why a finite element solution converges
             more slowly than expected as the mesh is refined?</p>
         </div>
+        <div class="stage" data-figure="corner">
+          <div class="space turnable" role="img" aria-label="Finite element solution of the Laplace equation on an L-shaped domain. The mesh alternates between uniform and graded toward the corner."></div>
+          <div class="note"><p class="first"><strong>Uniform mesh.</strong> The solution behaves like <i>r</i><sup>2/3</sup> at the corner, so the energy error of linear elements falls only like <i>h</i><sup>2/3</sup>.</p><p class="second"><strong>Graded mesh.</strong> Smaller elements near the corner restore the full rate, <i>h</i>.</p><button class="act" type="button">Switch mesh</button></div>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="publications" aria-labelledby="pub-title">
+    <section class="scene-row flip pubs" data-scene id="publications" aria-labelledby="pub-title">
+      <div class="words">
       <h2 id="pub-title">Publications</h2>
       <article class="paper">
         <div class="paper-head">
@@ -178,7 +209,11 @@
           Xiao Deng, Zanlang Yin, Xiuqi Huang, Heyu Wang, Wei Chen</p>
         <p>We combined a vision-language model that proposes geometric constructions with a symbolic
           prover that checks them. I contributed to the dataset, the prover, model training and evaluation.
-          GenesisGeo-2B solved 29 of 30 problems on IMO-30.</p>
+          The dataset has one million problems, each paired with a diagram and a machine-checkable proof.</p>
+        <ul class="scores">
+          <li class="score" data-score="29/30"><span>29 of 30 problems on IMO-30</span></li>
+          <li class="score" data-score="63/95"><span>63 of 95 problems on IMO-95</span></li>
+        </ul>
         <div class="resources">
           <a href="https://arxiv.org/abs/2509.21896">arXiv</a>
           <a href="https://arxiv.org/pdf/2509.21896v2">PDF</a>
@@ -186,10 +221,10 @@
           <a href="https://huggingface.co/ZJUVAI/GenesisGeo-2B">Model</a>
           <a class="bib" href="assets/genesisgeo.bib" download>BibTeX<span aria-hidden="true">↓</span></a>
         </div>
-        <details class="paper-demo">
-          <summary>Explore a construction from the paper</summary>
+              </article>
+      </div>
       <figure id="construction" aria-labelledby="problem">
-        <div class="plate">
+        <div class="plate" data-figure="construction">
           <img class="fallback" src="assets/imo-2008-p6.svg" width="500" height="352" alt="Quadrilateral ABCD and the two incircles on either side of AC. Their common external tangents meet at K on the circle centered at O.">
           <svg class="drawing" viewBox="0 0 500 352" role="img" aria-labelledby="diagram-title diagram-desc">
             <title id="diagram-title">Two incircles and their common external tangents</title>
@@ -215,11 +250,11 @@
           </div>
         </figcaption>
       </figure>
-        </details>
-      </article>
     </section>
 
-    <section class="section" id="education" aria-labelledby="education-title">
+    <section class="path" data-scene id="education" aria-labelledby="education-title">
+      <div class="strand" data-figure="strands" aria-hidden="true"></div>
+      <div>
       <h2 id="education-title">Education</h2>
       <ol class="studies">
         <li>
@@ -240,6 +275,7 @@
           <span class="period">Sep 2017 – Jun 2021</span>
         </li>
       </ol>
+      </div>
     </section>
   </main>
 

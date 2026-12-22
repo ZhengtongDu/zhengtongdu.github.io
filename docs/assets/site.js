@@ -7,7 +7,7 @@
   const toggle = figure.querySelector(".toggle");
   const reset = figure.querySelector(".reset");
   const lang = document.querySelector(".language");
-  const anchors = new Set(["#publications", "#research", "#education", "#construction", "#example", "#profile", "#lorenz"]);
+  const anchors = new Set(["#publications", "#research", "#education", "#construction", "#example", "#profile"]);
   const languageTarget = lang.getAttribute("href");
   const proof = document.querySelector(".proof-note");
   const assets = new URL(".", document.currentScript.src);
@@ -30,7 +30,6 @@
   function updateLanguageLink() {
     const hash = location.hash;
     lang.setAttribute("href", languageTarget + (anchors.has(hash) ? hash : ""));
-    if (hash === "#construction") figure.closest("details").open = true;
     if (hash === "#example") {
       proof.open = true;
       loadExample();
@@ -63,8 +62,19 @@
   figure.querySelector(".plate").append(handle);
   let anchor;
 
+  // field.js reads the current angle and moves C until the reader takes over.
+  const shared = window.construction = {
+    angle: range.valueAsNumber, auto: true, scale, project,
+    set(value) {
+      shared.angle = value;
+      range.value = String(value);
+      draw();
+    }
+  };
+  const takeOver = () => { shared.auto = false; };
+
   function draw() {
-    const g = makeConstruction(range.valueAsNumber);
+    const g = makeConstruction(shared.angle);
     const layer = document.createDocumentFragment();
     function circle(center, r, kind) {
       const [cx, cy] = project(center);
@@ -129,15 +139,15 @@
     figure.querySelector(".base-info").hidden = aux;
   }
 
-  range.addEventListener("input", draw);
+  range.addEventListener("input", () => { takeOver(); shared.set(range.valueAsNumber); });
   toggle.addEventListener("click", () => {
     toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
     draw();
   });
   reset.addEventListener("click", () => {
-    range.value = range.defaultValue;
     toggle.setAttribute("aria-expanded", "false");
-    draw();
+    shared.set(Number(range.defaultValue));
+    shared.auto = true;
   });
 
   // 把指针投影到直线 BC，由切线段 WC 的长度反求圆心角。
@@ -154,6 +164,7 @@
   handle.addEventListener("pointerdown", event => {
     if (event.button !== 0 || pointer !== null) return;
     pointer = event.pointerId;
+    takeOver();
     grab = projectedDistance(event) - Math.hypot(anchor[0] - wx, anchor[1] - wy);
     handle.setPointerCapture(pointer);
     figure.classList.add("dragging");
@@ -162,9 +173,7 @@
     if (pointer !== event.pointerId) return;
     const wc = (projectedDistance(event) - grab) / scale;
     const degrees = 360 * Math.atan(wc) / Math.PI - 70;
-    const before = range.value;
-    range.value = String(Math.round(degrees / Number(range.step)) * Number(range.step));
-    if (before !== range.value) draw();
+    shared.set(Math.min(Number(range.max), Math.max(Number(range.min), degrees)));
   }
   handle.addEventListener("pointermove", move);
   function release(event) {

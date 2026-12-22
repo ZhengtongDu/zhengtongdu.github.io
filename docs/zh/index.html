@@ -8,6 +8,10 @@
   <meta name="author" content="杜政彤">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>杜政彤 Zhengtong Du · AI for Math · 浙江大学</title>
+  <script>
+    document.documentElement.classList.add("js");
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="canonical" href="https://zhengtongdu.com/zh/">
@@ -25,11 +29,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=3">
-  <link rel="stylesheet" href="../assets/proof.css?v=4">
-  <script src="../assets/lorenz.js" defer></script>
+  <link rel="stylesheet" href="../assets/site.css?v=4">
+  <link rel="stylesheet" href="../assets/proof.css?v=5">
   <script src="../assets/geometry.js" defer></script>
-  <script src="../assets/site.js?v=2" defer></script>
+  <script src="../assets/site.js?v=3" defer></script>
+  <script src="../assets/motion.js" defer></script>
+  <script src="../assets/field.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -50,9 +55,10 @@
 </head>
 <body id="top">
   <a class="skip" href="#profile">跳至正文</a>
-  <header class="mast wrap">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <header class="mast"><div class="wrap">
     <a class="mark" href="#top" aria-label="杜政彤的主页">
-      <img src="../assets/mark.svg" width="42" height="42" alt="">
+      <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><path pathLength="1" d="M3 7 13 37 23 7M8 22h10"/><path pathLength="1" class="exists" d="M30 7h10v30H22M26 22h14"/></svg>
     </a>
     <nav aria-label="主导航">
       <a href="#research">研究方向</a>
@@ -60,12 +66,20 @@
       <a href="#education">教育经历</a>
     </nav>
     <a class="language" lang="en" hreflang="en" href="../index.html">English</a>
-  </header>
+    <div class="switches">
+      <button class="motion" type="button" aria-pressed="false" aria-label="暂停动效" title="暂停动效">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="play-icon" d="M8 5l11 7-11 7z"/></svg>
+      </button>
+      <button class="theme" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="half" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>
+      </button>
+    </div>
+  </div></header>
 
   <main class="wrap" id="profile">
-    <div class="intro">
+    <div class="scene-row hero" data-scene>
       <div class="about">
-        <h1>杜政彤 <span lang="en">Zhengtong Du</span></h1>
+        <h1><span class="name">杜政彤</span> <span class="alias" lang="en">Zhengtong Du</span></h1>
         <p>我是<a href="https://www.zju.edu.cn/">浙江大学</a>计算机科学与技术学院软件工程专业的<span class="degree">博士研究生</span>，师从<a href="https://zjuvai.cn/authors/weichen/">陈为教授</a>，在<a href="https://zjuvai.cn/">可视分析与智能小组</a>（VAI）从事研究。</p>
         <p>我的研究领域是 <strong>AI for Math</strong>。我希望用人工智能帮助数学家发现已有定理之间的联系，提出值得研究的猜想，并寻找证明或反例。</p>
         <div class="contacts">
@@ -81,21 +95,27 @@
         </div>
       </div>
 
-      <div class="attractor">
-        <canvas id="lorenz" role="img" tabindex="0" width="1100" height="1000"
-          aria-label="洛伦兹吸引子。鼠标移入暂停，拖动或按方向键转动视角，点击快进，按空格键暂停或继续，按 Home 恢复初始视角。"></canvas>
-        <noscript><img src="../assets/lorenz.png" alt="洛伦兹吸引子的双翼轨迹"></noscript>
-      </div>
+      <div class="stage" data-figure="lorenz">
+          <div class="space turnable" role="img" aria-label="由粒子画出的洛伦兹吸引子。一簇相邻的点逐渐散布到两翼。"></div>
+          <div class="note"><p>橙色的点几乎从同一处出发，洛伦兹方程会把它们越拉越远。</p><button class="act" type="button">再放一簇点</button></div>
+        </div>
+      <noscript><img class="still-image" src="../assets/lorenz.png" alt="由粒子画出的洛伦兹吸引子。一簇相邻的点逐渐散布到两翼。"></noscript>
     </div>
 
-    <section class="section" id="research" aria-labelledby="research-title">
-      <h2 id="research-title">研究方向</h2>
-      <div class="topics">
-        <div>
+    <section id="research" aria-labelledby="research-title">
+      <h2 class="sr-only" id="research-title">研究方向</h2>
+      <div class="scene-row flip" data-scene>
+        <div class="words">
           <h3>数学发现</h3>
           <p>什么样的猜想值得证明？我关心 AI 能否从几条已知定理中找到共同的推广，或是发现一个能让多个证明同时变得简短的引理。</p>
         </div>
-        <div>
+        <div class="stage" data-figure="ulam">
+          <div class="space turnable" role="img" aria-label="从 41 开始按方形螺旋排列的整数，n² + n + 41 的值落在同一条对角线上。"></div>
+          <div class="note"><p class="ticker" aria-hidden="true">n = 0</p><p><i>n</i> 从 0 取到 39，<i>n</i>² + <i>n</i> + 41 都是素数。到 <i>n</i> = 40，规律就断了。</p></div>
+        </div>
+      </div>
+      <div class="scene-row" data-scene>
+        <div class="words">
           <h3>形式化与定理检索</h3>
           <p>把数学命题写成 Lean 代码时，只要改变量词的顺序，真命题就可能变成假命题。我研究如何在转换表述时保留原意，并从定理库中找出证明所需的前提。</p>
           <details class="proof-note">
@@ -150,14 +170,25 @@
       </section>
           </details>
         </div>
-        <div>
+        <div class="stage" data-figure="quantifiers">
+          <div class="space" role="img" aria-label="对任意 n，存在 p 使得 n 小于 p。两个量词会交换位置。"></div>
+          <div class="note"><p class="first"><strong>真命题。</strong>每个自然数都有比它大的素数。</p><p class="second"><strong>假命题。</strong>没有哪个素数比所有自然数都大。</p><button class="act" type="button">交换量词</button></div>
+        </div>
+      </div>
+      <div class="scene-row flip" data-scene>
+        <div class="words">
           <h3>科学计算</h3>
           <p>我研究智能体如何为微分方程选择并检验数值方法。例如，用有限元方法求解时，网格逐步加密，误差却没有按预期速度减小，智能体能否找出原因？</p>
+        </div>
+        <div class="stage" data-figure="corner">
+          <div class="space turnable" role="img" aria-label="L 形区域上拉普拉斯方程的有限元解。网格在均匀划分和向凹角加密之间切换。"></div>
+          <div class="note"><p class="first"><strong>均匀网格。</strong>解在凹角附近的行为像 <i>r</i><sup>2/3</sup>，线性元的能量误差只能按 <i>h</i><sup>2/3</sup> 下降。</p><p class="second"><strong>渐变网格。</strong>在凹角附近加密单元，误差恢复到按 <i>h</i> 下降。</p><button class="act" type="button">切换网格</button></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="publications" aria-labelledby="pub-title">
+    <section class="scene-row flip pubs" data-scene id="publications" aria-labelledby="pub-title">
+      <div class="words">
       <h2 id="pub-title">论文</h2>
       <article class="paper">
         <div class="paper-head">
@@ -166,7 +197,11 @@
         </div>
         <p class="authors" lang="en">Minfeng Zhu, Zi Wang, Sizhe Ji, <strong>Zhengtong Du</strong>, Shengqiang Tai, Junming Ke,
           Xiao Deng, Zanlang Yin, Xiuqi Huang, Heyu Wang, Wei Chen</p>
-        <p>我们用视觉语言模型根据几何图形提出辅助构造，再用符号推理引擎验证。我参与了数据集构建、推理引擎开发、模型训练和评测。GenesisGeo-2B 在 IMO-30 的 30 道题中解出了 29 道。</p>
+        <p>我们用视觉语言模型根据几何图形提出辅助构造，再用符号推理引擎验证。我参与了数据集构建、推理引擎开发、模型训练和评测。数据集有 100 万道题，每道题都配有图形和可由机器检验的证明。</p>
+        <ul class="scores">
+          <li class="score" data-score="29/30"><span>IMO-30：30 题解出 29 题</span></li>
+          <li class="score" data-score="63/95"><span>IMO-95：95 题解出 63 题</span></li>
+        </ul>
         <div class="resources">
           <a href="https://arxiv.org/abs/2509.21896">arXiv</a>
           <a href="https://arxiv.org/pdf/2509.21896v2">PDF</a>
@@ -174,10 +209,10 @@
           <a href="https://huggingface.co/ZJUVAI/GenesisGeo-2B">模型</a>
           <a class="bib" href="../assets/genesisgeo.bib" download>BibTeX<span aria-hidden="true">↓</span></a>
         </div>
-        <details class="paper-demo">
-          <summary>查看论文中的几何构造</summary>
+              </article>
+      </div>
       <figure id="construction" aria-labelledby="problem">
-        <div class="plate">
+        <div class="plate" data-figure="construction">
           <img class="fallback" src="../assets/imo-2008-p6.svg" width="500" height="352" alt="四边形 ABCD 的对角线 AC 将其分为两个三角形。两个内切圆的外公切线交于圆 O 上的点 K。">
           <svg class="drawing" viewBox="0 0 500 352" role="img" aria-labelledby="diagram-title diagram-desc">
             <title id="diagram-title">两个内切圆和它们的外公切线</title>
@@ -203,11 +238,11 @@
           </div>
         </figcaption>
       </figure>
-        </details>
-      </article>
     </section>
 
-    <section class="section" id="education" aria-labelledby="education-title">
+    <section class="path" data-scene id="education" aria-labelledby="education-title">
+      <div class="strand" data-figure="strands" aria-hidden="true"></div>
+      <div>
       <h2 id="education-title">教育经历</h2>
       <ol class="studies">
         <li>
@@ -226,6 +261,7 @@
           <span class="period">2017 年 9 月至 2021 年 6 月</span>
         </li>
       </ol>
+      </div>
     </section>
   </main>
 

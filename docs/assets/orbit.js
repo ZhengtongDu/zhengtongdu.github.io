@@ -99,5 +99,6 @@ function createPrimeOrbit(panel) {
   resize();
   new ResizeObserver(resize).observe(panel);
   palette.addEventListener("change", resize);
+  addEventListener("themechange", resize);
   return draw;
 }
