@@ -354,7 +354,7 @@
   /* ---------- WebGL ---------- */
   const vertex = `
     attribute vec3 a0, b0, seed; attribute vec2 a1, b1;
-    uniform vec2 res; uniform vec3 pointer; uniform float blend, dpr, intro;
+    uniform vec2 res; uniform float blend, dpr, intro;
     varying float tone, alpha;
     void main() {
       float e = clamp(blend * 1.7 - seed.x * .7, 0., 1.);
@@ -367,9 +367,6 @@
       late = 1. - pow(1. - late, 3.);
       float turn = seed.y * 6.2832 + (1. - late) * 3.;
       p += (1. - late) * vec2(cos(turn), sin(turn)) * (120. + 620. * seed.z);
-      vec2 d = p - pointer.xy;
-      float l = length(d) + .001;
-      p += d / l * pointer.z * 38. * exp(-l * l / 5200.);
       gl_Position = vec4(p.x / res.x * 2. - 1., 1. - p.y / res.y * 2., 0., 1.);
       gl_PointSize = max(1., mix(a1.y, b1.y, e) * dpr * 1.25);
       tone = mix(a0.z, b0.z, e);
@@ -398,7 +395,7 @@
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
     gl.useProgram(program);
     uniforms = {};
-    for (const name of ["res", "pointer", "blend", "dpr", "intro", "c0", "c1", "c2", "glow"]) {
+    for (const name of ["res", "blend", "dpr", "intro", "c0", "c1", "c2", "glow"]) {
       uniforms[name] = gl.getUniformLocation(program, name);
     }
     const attribute = (name, size, stride, offset) => {
@@ -460,7 +457,6 @@
   }
 
   let position = target(), time = 0, intro = reduced.matches ? 1 : 0, previous = 0, slow = 0;
-  const pointer = { x: -999, y: -999, force: 0, goal: 0 };
   function box(i) {
     const r = spaces[i].getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
@@ -484,8 +480,6 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers[j]);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data[j]);
     }
-    pointer.force += (pointer.goal - pointer.force) * (1 - Math.exp(-real * 8));
-    gl.uniform3f(uniforms.pointer, pointer.x, pointer.y, paused ? 0 : pointer.force);
     gl.uniform1f(uniforms.blend, blend);
     gl.uniform1f(uniforms.intro, intro);
     gl.clearColor(0, 0, 0, 0);
@@ -506,11 +500,6 @@
 
   /* ---------- Input ---------- */
   addEventListener("scroll", invalidate, { passive: true });
-  addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
-    pointer.x = e.clientX; pointer.y = e.clientY; pointer.goal = 1;
-  }, { passive: true });
-  root.addEventListener("pointerleave", () => { pointer.goal = 0; });
 
   stages.forEach((stage, i) => {
     const figure = figures[i], view = views[i];
