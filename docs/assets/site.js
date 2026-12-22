@@ -63,14 +63,13 @@
     const g = put(defs, tag, { id, ...attrs });
     for (const [offset, opacity, kind] of stops) put(g, "stop", { offset, "stop-opacity": opacity, class: kind });
   }
-  gradient("radialGradient", "uv-edge", [[0, 1, "white"], [.76, 1, "white"], [1, 0, "white"]]);
-  gradient("radialGradient", "uv-pool", [[0, .5, "violet"], [.6, .3, "violet"], [1, 0, "violet"]]);
+  gradient("radialGradient", "uv-edge", [[0, 1, "white"], [.6, 1, "white"], [.82, .45, "white"], [1, 0, "white"]]);
+  gradient("radialGradient", "uv-pool", [[0, .5, "violet"], [.35, .42, "violet"], [.65, .22, "violet"], [.85, .07, "violet"], [1, 0, "violet"]]);
   const mask = put(defs, "mask", { id: "uv-mask", maskUnits: "userSpaceOnUse", x: -200, y: -200, width: 900, height: 760 });
   const hole = put(mask, "circle", { r: SPOT, fill: "url(#uv-edge)" });
   const light = put(svg, "g", { class: "light" });
   scene.before(light); // light falls behind the drawing
   const pool = put(light, "circle", { r: SPOT, fill: "url(#uv-pool)" });
-  const ring = put(light, "circle", { r: SPOT - 12, class: "ring" });
   const hidden = put(svg, "g", { class: "scene uv", mask: "url(#uv-mask)" });
   // 只在 C 的触控区域接管拖动，图中其他位置保留页面滚动和缩放。
   const handle = document.createElement("span");
@@ -232,7 +231,7 @@
     const pull = resting() ? 1 : 1 - Math.exp(-dt * (aim ? 22 : 3));
     lamp.x += (goal[0] - lamp.x) * pull;
     lamp.y += (goal[1] - lamp.y) * pull;
-    for (const c of [hole, pool, ring]) {
+    for (const c of [hole, pool]) {
       c.setAttribute("cx", lamp.x);
       c.setAttribute("cy", lamp.y);
     }
