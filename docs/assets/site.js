@@ -58,24 +58,20 @@
 
   // The auxiliary construction is always drawn, but only the UV lamp makes it visible.
   const defs = put(svg, "defs", {});
-  const SPOT = 74;
+  const SPOT = 118;
   function gradient(tag, id, stops, attrs = {}) {
     const g = put(defs, tag, { id, ...attrs });
     for (const [offset, opacity, kind] of stops) put(g, "stop", { offset, "stop-opacity": opacity, class: kind });
   }
   gradient("radialGradient", "uv-edge", [[0, 1, "white"], [.76, 1, "white"], [1, 0, "white"]]);
   gradient("radialGradient", "uv-pool", [[0, .5, "violet"], [.6, .3, "violet"], [1, 0, "violet"]]);
-  gradient("linearGradient", "uv-beam", [[0, .75, "violet"], [1, .06, "violet"]], { gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 118, y2: 0 });
   const mask = put(defs, "mask", { id: "uv-mask", maskUnits: "userSpaceOnUse", x: -200, y: -200, width: 900, height: 760 });
   const hole = put(mask, "circle", { r: SPOT, fill: "url(#uv-edge)" });
   const light = put(svg, "g", { class: "light" });
   scene.before(light); // light falls behind the drawing
-  const beam = put(light, "path", { d: "M0-8 118-62A66 66 0 0 1 118 62L0 8Z", fill: "url(#uv-beam)" });
   const pool = put(light, "circle", { r: SPOT, fill: "url(#uv-pool)" });
+  const ring = put(light, "circle", { r: SPOT - 12, class: "ring" });
   const hidden = put(svg, "g", { class: "scene uv", mask: "url(#uv-mask)" });
-  const torch = put(svg, "g", { class: "torch" });
-  put(torch, "path", { class: "body", d: "M0-10-13-7V7L0 10ZM-13-5.5H-46a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h33Z" });
-  put(torch, "path", { class: "lens", d: "M1-9V9" });
   // 只在 C 的触控区域接管拖动，图中其他位置保留页面滚动和缩放。
   const handle = document.createElement("span");
   handle.className = "handle";
@@ -156,7 +152,7 @@
     figure.querySelector(".base-info").hidden = aux;
   }
 
-  range.addEventListener("input", () => set(range.valueAsNumber));
+  range.addEventListener("input", () => { hold = 3; set(range.valueAsNumber); });
   toggle.addEventListener("click", () => {
     toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
     draw();
@@ -201,31 +197,45 @@
 
   /* The lamp follows the pointer. Otherwise it wanders along the auxiliary points. */
   const plate = figure.querySelector(".plate");
-  const lamp = { x: 330, y: 150, side: 1 };
+  const lamp = { x: 330, y: 150 };
   let aim = null;
   let visible = false;
   let queued = 0;
   let clock = 0;
   let last = 0;
   const resting = () => document.documentElement.classList.contains("still");
+
+  // C runs back and forth over the whole range. It waits while the reader holds or approaches it.
+  let phase = Math.asin((angleC - 42) / 8);
+  let hold = 0;
+  function sweep(dt) {
+    const near = aim && Math.hypot(aim[0] - anchor[0], aim[1] - anchor[1]) < 30;
+    if (pointer !== null || near) hold = Math.max(hold, .6);
+    if (hold > 0) {
+      hold -= dt;
+      const back = Math.asin(Math.min(1, Math.max(-1, (angleC - 42) / 8)));
+      phase = Math.cos(phase) < 0 ? Math.PI - back : back;
+      return;
+    }
+    phase += .55 * dt;
+    set(42 + 8 * Math.sin(phase));
+  }
   function shine(now) {
     queued = 0;
     const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
     last = now;
-    if (!resting()) clock += dt;
+    if (!resting()) {
+      clock += dt;
+      sweep(dt);
+    }
     const goal = aim || [285 + 125 * Math.cos(.42 * clock), 150 + 62 * Math.sin(.84 * clock)];
     const pull = resting() ? 1 : 1 - Math.exp(-dt * (aim ? 22 : 3));
     lamp.x += (goal[0] - lamp.x) * pull;
     lamp.y += (goal[1] - lamp.y) * pull;
-    lamp.side += ((lamp.x > 330 ? -1 : 1) - lamp.side) * (resting() ? 1 : 1 - Math.exp(-dt * 5));
-    // The torch hangs below the spot and swings to the side that has room.
-    const tilt = Math.PI / 2 - lamp.side * .8;
-    const tx = lamp.x + 118 * Math.cos(tilt), ty = lamp.y + 118 * Math.sin(tilt);
-    for (const c of [hole, pool]) {
+    for (const c of [hole, pool, ring]) {
       c.setAttribute("cx", lamp.x);
       c.setAttribute("cy", lamp.y);
     }
-    for (const part of [beam, torch]) part.setAttribute("transform", `translate(${tx} ${ty}) rotate(${tilt * 180 / Math.PI + 180})`);
     const settled = resting() || !visible;
     if (settled) last = 0;
     else wake();

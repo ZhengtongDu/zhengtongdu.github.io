@@ -402,13 +402,12 @@ h1 .alias:lang(en) { letter-spacing: -.01em; }
 .scene.uv :is(.guide, .guide-circle, .right-triangle) { stroke-width: 2.1; opacity: 1; }
 .uv text { stroke: none; font-weight: 600; }
 .with-aux .uv { mask: none; }
-.with-aux :is(.light, .torch) { display: none; }
+.with-aux .light { display: none; }
 .with-aux .plate { cursor: auto; }
 .violet { stop-color: var(--beam); }
 .white { stop-color: #fff; }
-.torch .body { fill: var(--ink); }
-.torch .lens { stroke: var(--uv); stroke-width: 3; stroke-linecap: round; }
-.torch, .light { pointer-events: none; }
+.light { pointer-events: none; }
+.light .ring { fill: none; stroke: var(--beam); stroke-width: 1.6; opacity: .75; }
 .scores { list-style: none; margin: 1.2rem 0; padding: 0; display: grid; gap: .9rem; }
 .score { font-weight: 600; color: var(--ink); font-size: 1.04rem; font-variant-numeric: tabular-nums; }
 .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .4rem; max-width: 445px; }
