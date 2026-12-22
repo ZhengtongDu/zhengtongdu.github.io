@@ -16,16 +16,16 @@ One WebGL canvas (`docs/assets/field.js`, no dependencies) covers the page. Its 
 
 | Section | Figure |
 |---|---|
-| Introduction | Lorenz attractor, integrated with fourth-order Runge–Kutta. A cluster released within 0.05 of one state spreads over both wings. |
+| Introduction | Hopf fibration in stereographic projection. The curves are circles on a torus and any two are linked once. |
 | Mathematical discovery | Square spiral starting at 41. The values of n² + n + 41 lie on one diagonal and are prime for n = 0, …, 39. At n = 40 the value is 41². |
 | Formalization | ∀n ∃p, n < p. The inequality comes apart when the quantifiers are swapped. |
 | Scientific computing | r^(2/3) sin(2θ/3) on an L-shaped domain, interpolated on a uniform mesh and on a mesh graded toward the corner with exponent 2.1. Linear elements need an exponent above 3/2 for the full rate in the energy norm. |
-| Publications | IMO 2008 Problem 6, drawn over the interactive SVG. |
+| Publications | No particles. A UV lamp follows the pointer over IMO 2008 Problem 6 and reveals the auxiliary construction in its beam (`site.js`). |
 | Education | Two strands beside the timeline. |
 
 To add a figure, write a function in `field.js` that fills positions, tones, opacities and sizes, then name it in the `data-figure` attribute of a stage. The pause button in the header freezes the particles, and reduced motion starts the page paused. Without JavaScript or WebGL the text and links remain. `docs/assets/motion.js` handles the theme switch, the name and the benchmark dots.
 
-The link preview still uses the Canvas 2D attractor in `preview/lorenz.js`.
+The page opens in the dark theme. The switch in the header selects the light one and the browser remembers it. `docs/assets/hopf.svg` is the still image for the link preview and for readers without JavaScript.
 
 ## AI for Math
 
@@ -37,7 +37,7 @@ The example loads when expanded under “Formalization and theorem retrieval” 
 
 ## GenesisGeo
 
-The interactive figure follows the formal construction in [Appendix A of GenesisGeo](https://arxiv.org/pdf/2509.21896v2#page=18). Point C moves on its own until you drag it or use the slider. The reset button starts it again. Select **Auxiliary points** to see the circle through O, W and C.
+The interactive figure follows the formal construction in [Appendix A of GenesisGeo](https://arxiv.org/pdf/2509.21896v2#page=18). Drag point C or use the slider to vary the quadrilateral. Move the pointer over the figure to light up part of the auxiliary construction, or select **Auxiliary points** to see all of it, including the circle through O, W and C.
 
 Run `node --test tests/geometry.test.cjs` to check the tangencies, both incircles, the common external tangents and the auxiliary points over the range of the figure.
 

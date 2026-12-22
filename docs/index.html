@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="description" content="Zhengtong Du (杜政彤), PhD student in Software Engineering at Zhejiang University. AI for Math, mathematical discovery and formal reasoning.">
   <meta name="author" content="Zhengtong Du">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -22,19 +22,19 @@
   <meta property="og:title" content="Zhengtong Du 杜政彤 · Zhejiang University">
   <meta property="og:description" content="AI for Math · PhD student in Software Engineering at Zhejiang University.">
   <meta property="og:url" content="https://zhengtongdu.com/">
-  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png?v=lorenz">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png?v=hopf-dark">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Zhengtong Du, Zhejiang University, with a teal and copper trajectory of the Lorenz attractor.">
+  <meta property="og:image:alt" content="Zhengtong Du, Zhejiang University, with circles of the Hopf fibration in teal and copper.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css?v=4">
+  <link rel="stylesheet" href="assets/site.css?v=8">
   <link rel="stylesheet" href="assets/proof.css?v=5">
   <script src="assets/geometry.js" defer></script>
-  <script src="assets/site.js?v=3" defer></script>
-  <script src="assets/motion.js" defer></script>
-  <script src="assets/field.js" defer></script>
+  <script src="assets/site.js?v=5" defer></script>
+  <script src="assets/motion.js?v=3" defer></script>
+  <script src="assets/field.js?v=4" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -99,11 +99,11 @@
         </div>
       </div>
 
-      <div class="stage" data-figure="lorenz">
-          <div class="space turnable" role="img" aria-label="Lorenz attractor drawn by moving particles. A cluster of nearby points spreads over both wings."></div>
-          <div class="note"><p>The copper points start almost together. The Lorenz equations pull them apart.</p><button class="act" type="button">Release another cluster</button></div>
+      <div class="stage" data-figure="hopf">
+          <div class="space turnable" role="img" aria-label="Hopf fibration. Circles wind around a torus and any two of them are linked once. One pair is highlighted."></div>
+          <div class="note"><p>Every curve is a circle, and any two of them are linked exactly once.</p><button class="act" type="button">Highlight another pair</button></div>
         </div>
-      <noscript><img class="still-image" src="assets/lorenz.png" alt="Lorenz attractor drawn by moving particles. A cluster of nearby points spreads over both wings."></noscript>
+      <img class="still-image" loading="lazy" src="assets/hopf.svg" alt="Hopf fibration. Circles wind around a torus and any two of them are linked once. One pair is highlighted.">
     </div>
 
     <section id="research" aria-labelledby="research-title">
@@ -224,7 +224,7 @@
               </article>
       </div>
       <figure id="construction" aria-labelledby="problem">
-        <div class="plate" data-figure="construction">
+        <div class="plate" data-figure="none">
           <img class="fallback" src="assets/imo-2008-p6.svg" width="500" height="352" alt="Quadrilateral ABCD and the two incircles on either side of AC. Their common external tangents meet at K on the circle centered at O.">
           <svg class="drawing" viewBox="0 0 500 352" role="img" aria-labelledby="diagram-title diagram-desc">
             <title id="diagram-title">Two incircles and their common external tangents</title>
@@ -238,7 +238,7 @@
               <span aria-hidden="true"></span>Auxiliary points
             </button>
           </div>
-          <p class="base-info">The common external tangents of the two incircles meet at <i>K</i>, a point on the circle centered at <i>O</i>.</p>
+          <p class="base-info">The common external tangents of the two incircles meet at <i>K</i>, a point on the circle centered at <i>O</i>. Shine the UV lamp on the figure to find the auxiliary points.</p>
           <p id="aux-info" hidden>The circle through <i>O</i>, <i>W</i> and <i>C</i> meets line <i>CI</i>₁ again at <i>N</i>₁ and line <i>OB</i> again at <i>N</i>₂.</p>
           <div class="controls" hidden>
             <label for="position">Move <i>C</i></label>

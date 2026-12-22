@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="description" content="杜政彤，浙江大学计算机科学与技术学院软件工程专业博士研究生。研究领域为 AI for Math，关注数学发现、形式化推理和科学计算。">
   <meta name="author" content="杜政彤">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -22,19 +22,19 @@
   <meta property="og:title" content="杜政彤 Zhengtong Du · 浙江大学">
   <meta property="og:description" content="浙江大学计算机科学与技术学院软件工程专业博士研究生，研究领域为 AI for Math。">
   <meta property="og:url" content="https://zhengtongdu.com/zh/">
-  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png?v=lorenz">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png?v=hopf-dark">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="浙江大学杜政彤的学术主页，右侧是青绿与铜色的洛伦兹吸引子轨迹。">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=4">
+  <link rel="stylesheet" href="../assets/site.css?v=8">
   <link rel="stylesheet" href="../assets/proof.css?v=5">
   <script src="../assets/geometry.js" defer></script>
-  <script src="../assets/site.js?v=3" defer></script>
-  <script src="../assets/motion.js" defer></script>
-  <script src="../assets/field.js" defer></script>
+  <script src="../assets/site.js?v=5" defer></script>
+  <script src="../assets/motion.js?v=3" defer></script>
+  <script src="../assets/field.js?v=4" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -95,11 +95,11 @@
         </div>
       </div>
 
-      <div class="stage" data-figure="lorenz">
-          <div class="space turnable" role="img" aria-label="由粒子画出的洛伦兹吸引子。一簇相邻的点逐渐散布到两翼。"></div>
-          <div class="note"><p>橙色的点几乎从同一处出发，洛伦兹方程会把它们越拉越远。</p><button class="act" type="button">再放一簇点</button></div>
+      <div class="stage" data-figure="hopf">
+          <div class="space turnable" role="img" aria-label="霍普夫纤维化。许多圆绕成环面，任意两个都互相套住一次，其中一对高亮显示。"></div>
+          <div class="note"><p>每条曲线都是圆，任意两个圆都恰好互相套住一次。</p><button class="act" type="button">换一对圆</button></div>
         </div>
-      <noscript><img class="still-image" src="../assets/lorenz.png" alt="由粒子画出的洛伦兹吸引子。一簇相邻的点逐渐散布到两翼。"></noscript>
+      <img class="still-image" loading="lazy" src="../assets/hopf.svg" alt="霍普夫纤维化。许多圆绕成环面，任意两个都互相套住一次，其中一对高亮显示。">
     </div>
 
     <section id="research" aria-labelledby="research-title">
@@ -212,7 +212,7 @@
               </article>
       </div>
       <figure id="construction" aria-labelledby="problem">
-        <div class="plate" data-figure="construction">
+        <div class="plate" data-figure="none">
           <img class="fallback" src="../assets/imo-2008-p6.svg" width="500" height="352" alt="四边形 ABCD 的对角线 AC 将其分为两个三角形。两个内切圆的外公切线交于圆 O 上的点 K。">
           <svg class="drawing" viewBox="0 0 500 352" role="img" aria-labelledby="diagram-title diagram-desc">
             <title id="diagram-title">两个内切圆和它们的外公切线</title>
@@ -226,7 +226,7 @@
               <span aria-hidden="true"></span>辅助点
             </button>
           </div>
-          <p class="base-info">两个内切圆的外公切线交于点 <i>K</i>。当 <i>C</i> 移动时，<i>K</i> 始终在圆 <i>O</i> 上。</p>
+          <p class="base-info">两个内切圆的外公切线交于点 <i>K</i>。当 <i>C</i> 移动时，<i>K</i> 始终在圆 <i>O</i> 上。用紫外灯照一照，能看到隐藏的辅助线。</p>
           <p id="aux-info" hidden>过 <i>O</i>、<i>W</i>、<i>C</i> 作圆。这个圆与直线 <i>CI</i>₁ 再交于 <i>N</i>₁，与直线 <i>OB</i> 再交于 <i>N</i>₂。</p>
           <div class="controls" hidden>
             <label for="position">移动 <i>C</i></label>

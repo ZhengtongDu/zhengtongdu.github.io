@@ -1,14 +1,13 @@
 "use strict";
 
-// Theme switch, the name that reacts to the pointer, the benchmark dots and the current nav link.
+// Theme switch, the letters of the name, the benchmark dots and the current nav link.
 (() => {
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const dark = matchMedia("(prefers-color-scheme: dark)");
 
   const theme = document.querySelector(".theme");
   theme.addEventListener("click", () => {
-    const next = (root.dataset.theme || (dark.matches ? "dark" : "light")) === "dark" ? "light" : "dark";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     const apply = () => {
       root.dataset.theme = next;
       try { localStorage.setItem("theme", next); } catch { /* storage may be blocked */ }
@@ -24,7 +23,7 @@
     }).catch(() => {});
   });
 
-  // Letters grow heavier as the pointer comes near.
+  // Split the name into letters for the entrance animation.
   const name = document.querySelector("h1 .name");
   const text = name.textContent;
   name.setAttribute("aria-hidden", "true");
@@ -44,25 +43,6 @@
   }));
   const letters = [...name.querySelectorAll(".word > span")];
   letters.forEach((s, i) => s.style.setProperty("--i", i));
-  if (matchMedia("(hover: hover)").matches && !calm.matches) {
-    let queued = false, px = 0, py = 0;
-    document.querySelector(".hero").addEventListener("pointermove", e => {
-      px = e.clientX; py = e.clientY;
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        const centres = letters.map(s => {
-          const r = s.getBoundingClientRect();
-          return Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
-        });
-        letters.forEach((s, i) => s.style.setProperty("--near", Math.exp(-((centres[i] / 110) ** 2)).toFixed(3)));
-      });
-    });
-    document.querySelector(".hero").addEventListener("pointerleave", () => {
-      for (const s of letters) s.style.setProperty("--near", 0);
-    });
-  }
 
   const seen = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); }

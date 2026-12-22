@@ -10,7 +10,6 @@ function createPrimeOrbit(panel) {
   const tau = Math.PI * 2;
   const samples = 160;
   const points = Array.from({ length: samples }, (_, i) => frame(i * tau / samples));
-  const palette = matchMedia("(prefers-color-scheme: dark)");
   let time = 0;
   let inks;
 
@@ -98,7 +97,6 @@ function createPrimeOrbit(panel) {
 
   resize();
   new ResizeObserver(resize).observe(panel);
-  palette.addEventListener("change", resize);
   addEventListener("themechange", resize);
   return draw;
 }

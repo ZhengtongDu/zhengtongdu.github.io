@@ -17,7 +17,7 @@
   function loadExample() {
     if (!proof.open || started) return;
     started = true;
-    for (const path of ["orbit.js", "proof.js?v=2"]) {
+    for (const path of ["orbit.js?v=2", "proof.js?v=2"]) {
       const script = document.createElement("script");
       script.async = false;
       script.src = new URL(path, assets).href;
@@ -55,6 +55,27 @@
     return child;
   }
   const scene = put(svg, "g", { class: "scene" });
+
+  // The auxiliary construction is always drawn, but only the UV lamp makes it visible.
+  const defs = put(svg, "defs", {});
+  const SPOT = 74;
+  function gradient(tag, id, stops, attrs = {}) {
+    const g = put(defs, tag, { id, ...attrs });
+    for (const [offset, opacity, kind] of stops) put(g, "stop", { offset, "stop-opacity": opacity, class: kind });
+  }
+  gradient("radialGradient", "uv-edge", [[0, 1, "white"], [.76, 1, "white"], [1, 0, "white"]]);
+  gradient("radialGradient", "uv-pool", [[0, .5, "violet"], [.6, .3, "violet"], [1, 0, "violet"]]);
+  gradient("linearGradient", "uv-beam", [[0, .75, "violet"], [1, .06, "violet"]], { gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 118, y2: 0 });
+  const mask = put(defs, "mask", { id: "uv-mask", maskUnits: "userSpaceOnUse", x: -200, y: -200, width: 900, height: 760 });
+  const hole = put(mask, "circle", { r: SPOT, fill: "url(#uv-edge)" });
+  const light = put(svg, "g", { class: "light" });
+  scene.before(light); // light falls behind the drawing
+  const beam = put(light, "path", { d: "M0-8 118-62A66 66 0 0 1 118 62L0 8Z", fill: "url(#uv-beam)" });
+  const pool = put(light, "circle", { r: SPOT, fill: "url(#uv-pool)" });
+  const hidden = put(svg, "g", { class: "scene uv", mask: "url(#uv-mask)" });
+  const torch = put(svg, "g", { class: "torch" });
+  put(torch, "path", { class: "body", d: "M0-10-13-7V7L0 10ZM-13-5.5H-46a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h33Z" });
+  put(torch, "path", { class: "lens", d: "M1-9V9" });
   // 只在 C 的触控区域接管拖动，图中其他位置保留页面滚动和缩放。
   const handle = document.createElement("span");
   handle.className = "handle";
@@ -62,19 +83,15 @@
   figure.querySelector(".plate").append(handle);
   let anchor;
 
-  // field.js reads the current angle and moves C until the reader takes over.
-  const shared = window.construction = {
-    angle: range.valueAsNumber, auto: true, scale, project,
-    set(value) {
-      shared.angle = value;
-      range.value = String(value);
-      draw();
-    }
-  };
-  const takeOver = () => { shared.auto = false; };
+  let angleC = range.valueAsNumber;
+  function set(value) {
+    angleC = value;
+    range.value = String(value);
+    draw();
+  }
 
   function draw() {
-    const g = makeConstruction(shared.angle);
+    const g = makeConstruction(angleC);
     const layer = document.createDocumentFragment();
     function circle(center, r, kind) {
       const [cx, cy] = project(center);
@@ -104,20 +121,6 @@
     circle(I2, scale * r2, "inner");
     for (const p of [P, Q]) line([K, end(K, p, 1.12)], "tangent");
     for (const p of [P, Q, S, T]) circle(p, 2.5, "point warm");
-    if (aux) {
-      const middle = end(O, C, 0.5);
-      circle(middle, Math.hypot(...middle) * scale, "guide-circle");
-      line([O, B], "guide");
-      line([I1, N1], "guide");
-      line([O, W, C, O], "right-triangle");
-      for (const p of [N1, N2, W, I1]) circle(p, 4.2, "point auxiliary");
-      label("W", 7, 20, "auxiliary");
-      label("N1", 8, 19, "auxiliary");
-      const [nx, ny] = project(N2);
-      put(layer, "line", { x1: nx, y1: ny, x2: nx - 19, y2: 39, class: "leader" });
-      label("N2", -32, 32 - ny, "auxiliary");
-      label("I1", 9, 16, "auxiliary");
-    }
     for (const p of [A, B, D, O]) circle(p, 3.5, "point");
     circle(K, 10.5, "halo");
     circle(K, 5.4, "point warm");
@@ -130,6 +133,20 @@
     label("C", 13, 15);
     label("O", -22, 21);
     scene.replaceChildren(layer);
+    // replaceChildren emptied the fragment, so the same helpers now fill the hidden layer.
+    const middle = end(O, C, 0.5);
+    circle(middle, Math.hypot(...middle) * scale, "guide-circle");
+    line([O, B], "guide");
+    line([I1, N1], "guide");
+    line([O, W, C, O], "right-triangle");
+    for (const p of [N1, N2, W, I1]) circle(p, 4.2, "point auxiliary");
+    label("W", 7, 20, "auxiliary");
+    label("N1", 8, 19, "auxiliary");
+    const [nx, ny] = project(N2);
+    put(layer, "line", { x1: nx, y1: ny, x2: nx - 19, y2: 39, class: "leader" });
+    label("N2", -32, 32 - ny, "auxiliary");
+    label("I1", 9, 16, "auxiliary");
+    hidden.replaceChildren(layer);
     anchor = project(C);
     handle.style.left = (100 * anchor[0] / svg.viewBox.baseVal.width) + "%";
     handle.style.top = (100 * anchor[1] / svg.viewBox.baseVal.height) + "%";
@@ -139,15 +156,14 @@
     figure.querySelector(".base-info").hidden = aux;
   }
 
-  range.addEventListener("input", () => { takeOver(); shared.set(range.valueAsNumber); });
+  range.addEventListener("input", () => set(range.valueAsNumber));
   toggle.addEventListener("click", () => {
     toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
     draw();
   });
   reset.addEventListener("click", () => {
     toggle.setAttribute("aria-expanded", "false");
-    shared.set(Number(range.defaultValue));
-    shared.auto = true;
+    set(Number(range.defaultValue));
   });
 
   // 把指针投影到直线 BC，由切线段 WC 的长度反求圆心角。
@@ -164,7 +180,6 @@
   handle.addEventListener("pointerdown", event => {
     if (event.button !== 0 || pointer !== null) return;
     pointer = event.pointerId;
-    takeOver();
     grab = projectedDistance(event) - Math.hypot(anchor[0] - wx, anchor[1] - wy);
     handle.setPointerCapture(pointer);
     figure.classList.add("dragging");
@@ -173,7 +188,7 @@
     if (pointer !== event.pointerId) return;
     const wc = (projectedDistance(event) - grab) / scale;
     const degrees = 360 * Math.atan(wc) / Math.PI - 70;
-    shared.set(Math.min(Number(range.max), Math.max(Number(range.min), degrees)));
+    set(Math.min(Number(range.max), Math.max(Number(range.min), degrees)));
   }
   handle.addEventListener("pointermove", move);
   function release(event) {
@@ -183,6 +198,51 @@
     figure.classList.remove("dragging");
   }
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) handle.addEventListener(type, release);
+
+  /* The lamp follows the pointer. Otherwise it wanders along the auxiliary points. */
+  const plate = figure.querySelector(".plate");
+  const lamp = { x: 330, y: 150, side: 1 };
+  let aim = null;
+  let visible = false;
+  let queued = 0;
+  let clock = 0;
+  let last = 0;
+  const resting = () => document.documentElement.classList.contains("still");
+  function shine(now) {
+    queued = 0;
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+    last = now;
+    if (!resting()) clock += dt;
+    const goal = aim || [285 + 125 * Math.cos(.42 * clock), 150 + 62 * Math.sin(.84 * clock)];
+    const pull = resting() ? 1 : 1 - Math.exp(-dt * (aim ? 22 : 3));
+    lamp.x += (goal[0] - lamp.x) * pull;
+    lamp.y += (goal[1] - lamp.y) * pull;
+    lamp.side += ((lamp.x > 330 ? -1 : 1) - lamp.side) * (resting() ? 1 : 1 - Math.exp(-dt * 5));
+    // The torch hangs below the spot and swings to the side that has room.
+    const tilt = Math.PI / 2 - lamp.side * .8;
+    const tx = lamp.x + 118 * Math.cos(tilt), ty = lamp.y + 118 * Math.sin(tilt);
+    for (const c of [hole, pool]) {
+      c.setAttribute("cx", lamp.x);
+      c.setAttribute("cy", lamp.y);
+    }
+    for (const part of [beam, torch]) part.setAttribute("transform", `translate(${tx} ${ty}) rotate(${tilt * 180 / Math.PI + 180})`);
+    const settled = resting() || !visible;
+    if (settled) last = 0;
+    else wake();
+  }
+  function wake() {
+    if (!queued) queued = requestAnimationFrame(shine);
+  }
+  function point(event) {
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    aim = [p.x, p.y];
+    wake();
+  }
+  plate.addEventListener("pointermove", point);
+  plate.addEventListener("pointerdown", point);
+  plate.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") aim = null; });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(plate);
+  new MutationObserver(wake).observe(document.documentElement, { attributeFilter: ["class"] });
 
   draw();
   figure.querySelector(".controls").hidden = false;

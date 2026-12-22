@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zhengtong Du · Link preview</title>
   <link rel="stylesheet" href="../docs/assets/site.css">
-  <script src="lorenz.js" defer></script>
   <style>
     .card {
       width: 1200px;
@@ -43,20 +42,20 @@
       place-items: center;
       background: var(--page);
     }
-    #lorenz { justify-self: end; width: 412px; height: 365px; }
+    .figure { justify-self: end; width: 400px; height: 365px; object-fit: cover; }
   </style>
 </head>
 <body>
   <main class="card">
     <div class="affiliation">
-      <img src="../docs/assets/mark.svg" width="55" height="55" alt="">
+      <span class="mark"><svg viewBox="0 0 44 44" width="55" height="55" aria-hidden="true"><path pathLength="1" d="M3 7 13 37 23 7M8 22h10"/><path pathLength="1" class="exists" d="M30 7h10v30H22M26 22h14"/></svg></span>
       AI for Math · Zhejiang University
     </div>
     <div class="name">
       <h1>Zhengtong Du</h1>
       <p lang="zh-Hans">杜政彤</p>
     </div>
-    <canvas id="lorenz" data-still role="img" aria-label="Lorenz attractor"></canvas>
+    <img class="figure" src="../docs/assets/hopf.svg" alt="Hopf fibration">
     <div class="interests">
       <span>Mathematical discovery</span><b>·</b>
       <span>Formal reasoning</span><b>·</b>

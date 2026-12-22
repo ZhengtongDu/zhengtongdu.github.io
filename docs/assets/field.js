@@ -40,82 +40,63 @@
     out[j] = x; out[j + 1] = y; out[j + 2] = tone; out[j + 3] = alpha; out[j + 4] = size;
   }
 
-  /* ---------- Lorenz attractor ---------- */
-  function lorenz() {
-    const GAP = compact ? .007 : .004;
-    const M = Math.round(N / 8);
-    const X = new Float64Array(N), Y = new Float64Array(N), Z = new Float64Array(N);
-    const offset = new Float32Array(M * 3);
-    let released = 1e9; // no cluster has been released yet
-    let nextRelease = 3.2;
+  /* ---------- Hopf fibration ---------- */
+  function hopf() {
+    const F = 30;
+    const heat = new Float32Array(F), circles = new Float32Array(F * 9);
+    let first = 4, wait = 7;
+    const partner = () => (first + 13) % F;
+    heat[first] = heat[partner()] = 1;
 
-    function flow(i, dt) {
-      const x = X[i], y = Y[i], z = Z[i], h = dt / 2;
-      const ax = 10 * (y - x), ay = x * (28 - z) - y, az = x * y - 8 * z / 3;
-      let u = x + h * ax, v = y + h * ay, w = z + h * az;
-      const bx = 10 * (v - u), by = u * (28 - w) - v, bz = u * v - 8 * w / 3;
-      u = x + h * bx; v = y + h * by; w = z + h * bz;
-      const cx = 10 * (v - u), cy = u * (28 - w) - v, cz = u * v - 8 * w / 3;
-      u = x + dt * cx; v = y + dt * cy; w = z + dt * cz;
-      const dx = 10 * (v - u), dy = u * (28 - w) - v, dz = u * v - 8 * w / 3;
-      X[i] = x + dt * (ax + 2 * bx + 2 * cx + dx) / 6;
-      Y[i] = y + dt * (ay + 2 * by + 2 * cy + dy) / 6;
-      Z[i] = z + dt * (az + 2 * bz + 2 * cz + dz) / 6;
+    // Stereographic image of the point at angle psi on the fibre over b, a point of the 2-sphere.
+    function point(b, psi) {
+      const c = Math.sqrt((1 + b[2]) / 2), s = Math.sqrt((1 - b[2]) / 2), phi = Math.atan2(b[1], b[0]);
+      const k = 1 / (1 - s * Math.sin(psi));
+      return [k * c * Math.cos(psi + phi), k * c * Math.sin(psi + phi), k * s * Math.cos(psi)];
     }
+    const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-    // Every particle starts on one long orbit, GAP time units behind its neighbour.
-    X[0] = -8; Y[0] = 8; Z[0] = 27;
-    for (let i = 0; i < 2000; i++) flow(0, .005);
-    for (let i = 1; i < N; i++) {
-      X[i] = X[i - 1]; Y[i] = Y[i - 1]; Z[i] = Z[i - 1];
-      flow(i, GAP);
+    // Every fibre projects to a circle. Three points give its centre and two orthogonal radii.
+    function circle(b) {
+      const A = point(b, 0), u = minus(point(b, TAU / 3), A), v = minus(point(b, 2 * TAU / 3), A);
+      const n = cross(u, v), nn = dot(n, n), uu = dot(u, u), vv = dot(v, v);
+      const p = cross(v, n), q = cross(n, u);
+      const centre = [0, 1, 2].map(m => A[m] + (uu * p[m] + vv * q[m]) / (2 * nn));
+      const e = minus(A, centre), f = cross(n, e).map(x => x / Math.sqrt(nn));
+      return [centre, e, f];
     }
-
-    // Put M particles within 0.05 of one state. The equations then pull them apart.
-    function release() {
-      const k = M + Math.floor(random() * (N - M));
-      const decay = 1 - smooth(released / 1.1);
-      const px = X[k], py = Y[k], pz = Z[k];
-      for (let i = 0; i < M; i++) {
-        const a = random() * TAU, c = 2 * random() - 1, r = .05 * Math.cbrt(random());
-        const s = Math.sqrt(1 - c * c);
-        const x = px + r * s * Math.cos(a), y = py + r * s * Math.sin(a), z = pz + r * c;
-        offset[3 * i] = X[i] + offset[3 * i] * decay - x;
-        offset[3 * i + 1] = Y[i] + offset[3 * i + 1] * decay - y;
-        offset[3 * i + 2] = Z[i] + offset[3 * i + 2] * decay - z;
-        X[i] = x; Y[i] = y; Z[i] = z;
-      }
-      released = 0;
-      nextRelease = 17;
-    }
-
     return {
-      act: release,
+      act() { first = (first + 7) % F; wait = 7; if (!running()) { heat.fill(0); heat[first] = heat[partner()] = 1; } },
       fill(out, t, dt, box, view) {
-        const step = dt * .8;
-        const parts = Math.max(1, Math.ceil(step / .012));
-        if (step) for (let k = 0; k < parts; k++) for (let i = 0; i < N; i++) flow(i, step / parts);
-        released += dt;
-        nextRelease -= dt;
-        if (nextRelease < 0) release();
-        const decay = 1 - smooth(released / 1.1);
-        const yaw = view.pan + .48 + .68 * Math.sin(.32 * t), pitch = view.tilt + .23 * Math.cos(.32 * t);
+        wait -= dt;
+        if (wait < 0) this.act();
+        const yaw = view.pan + .12 * t, pitch = clamp(view.tilt + .82 + .16 * Math.sin(.3 * t), -1.5, 1.5);
         const ca = Math.cos(yaw), sa = Math.sin(yaw), cb = Math.cos(pitch), sb = Math.sin(pitch);
-        const k = Math.min(box.w / 50, box.h / 50);
+        const sway = .3 * Math.sin(.35 * t), cs = Math.cos(sway), ss = Math.sin(sway);
+        const k = Math.min(box.w, box.h) / 4.7;
+        for (let j = 0; j < F; j++) {
+          heat[j] += ((j === first || j === partner() ? 1 : 0) - heat[j]) * (1 - Math.exp(-dt * 3));
+          const a = j * TAU / F, h = .2, r = Math.sqrt(1 - h * h);
+          const x = r * Math.cos(a), y = r * Math.sin(a);
+          circle([x * cs - h * ss, y, x * ss + h * cs]).forEach(([px, py, pz], m) => {
+            const u = px * ca + py * sa, d = py * ca - px * sa;
+            circles[9 * j + 3 * m] = u;
+            circles[9 * j + 3 * m + 1] = d * sb - pz * cb;
+            circles[9 * j + 3 * m + 2] = d * cb + pz * sb;
+          });
+        }
         for (let i = 0; i < N; i++) {
-          let x = X[i], y = Y[i], z = Z[i] - 25;
-          const own = i < M && released < 1e6;
-          if (own && decay > 0) {
-            x += offset[3 * i] * decay; y += offset[3 * i + 1] * decay; z += offset[3 * i + 2] * decay;
-          }
-          const u = x * ca + y * sa, d = y * ca - x * sa;
-          const near = d * cb + z * sb;
-          const p = k * (1 + near * .006);
-          // Bright pulses run along the orbit, seven at a time.
-          const f = (i / N * 7) % 1, pulse = f * f * f;
-          if (own) put(out, i, box.x + u * p, box.y + (d * sb - z * cb) * p, 1, .95, 2.5 + near * .02);
-          else put(out, i, box.x + u * p, box.y + (d * sb - z * cb) * p,
-            clamp(.25 + u / 90), .3 + .62 * pulse, 1.35 + 1.1 * pulse + near * .014);
+          const place = i * F / N, j = Math.floor(place), c = 9 * j;
+          const a = (place - j) * TAU + .16 * t, x = Math.cos(a), y = Math.sin(a);
+          const near = circles[c + 2] + x * circles[c + 5] + y * circles[c + 8];
+          const p = k * (1 + near * .045), front = clamp(.5 + near / 3.6);
+          out[i * STRIDE] = box.x + p * (circles[c] + x * circles[c + 3] + y * circles[c + 6]);
+          out[i * STRIDE + 1] = box.y + p * (circles[c + 1] + x * circles[c + 4] + y * circles[c + 7]);
+          out[i * STRIDE + 2] = heat[j] + (1 - heat[j]) * .42 * (1 - front);
+          out[i * STRIDE + 3] = heat[j] * (.65 + .35 * front) + (1 - heat[j]) * (.2 + .75 * front * front);
+          out[i * STRIDE + 4] = 1.45 + .5 * front + 1.1 * heat[j];
         }
       }
     };
@@ -325,46 +306,15 @@
     };
   }
 
-  /* ---------- IMO 2008 Problem 6, on top of the SVG figure ---------- */
-  function construction() {
-    let t0 = 0;
+  /* ---------- No particles over the geometry figure ---------- */
+  function none() {
     return {
       act() {},
       fill(out, t, dt, box) {
-        const c = window.construction;
-        if (dt && c.auto) {
-          t0 += dt;
-          c.set(43 + 6.5 * Math.sin(.5 * t0));
+        for (let i = 0; i < N; i++) {
+          const a = s1(i) * TAU, r = .75 * Math.sqrt(s2(i));
+          put(out, i, box.x + r * box.w * Math.cos(a), box.y + r * box.h * Math.sin(a), .3, 0, 1);
         }
-        const g = makeConstruction(c.angle);
-        const k = box.w / 500, x0 = box.x - box.w / 2, y0 = box.y - box.h / 2;
-        const at = p => { const q = c.project(p); return [x0 + k * q[0], y0 + k * q[1]]; };
-        const beyond = p => [g.K[0] + 1.12 * (p[0] - g.K[0]), g.K[1] + 1.12 * (p[1] - g.K[1])];
-        // [share of particles, tone, circle centre and radius | two end points]
-        const items = [
-          [.27, .1, at(g.O), k * c.scale], [.12, .1, at(g.I1), k * c.scale * g.r1], [.08, .1, at(g.I2), k * c.scale * g.r2],
-          [.16, 1, at(g.K), at(beyond(g.P))], [.16, 1, at(g.K), at(beyond(g.Q))],
-          [.05, .5, at(g.A), at(g.B)], [.04, .5, at(g.B), at(g.C)], [.03, .5, at(g.C), at(g.D)],
-          [.05, .5, at(g.D), at(g.A)], [.04, .5, at(g.A), at(g.C)]
-        ];
-        let i = 0, sum = 0;
-        items.forEach(([share, tone, p, q], m) => {
-          sum += share;
-          const from = i, end = m === items.length - 1 ? N : Math.round(N * sum);
-          for (; i < end; i++) {
-            const f = ((i - from) / (end - from) + .035 * t) % 1;
-            const head = (f * 3 + .2 * t) % 1, pulse = head * head * head;
-            let x, y;
-            if (typeof q === "number") {
-              const r = q + (s1(i) - .5) * 3 * (1 - s2(i));
-              x = p[0] + r * Math.cos(f * TAU); y = p[1] + r * Math.sin(f * TAU);
-            } else {
-              x = p[0] + f * (q[0] - p[0]) + (s1(i) - .5) * 2.4 * s2(i);
-              y = p[1] + f * (q[1] - p[1]) + (s2(i) - .5) * 2.4 * s1(i);
-            }
-            put(out, i, x, y, tone, .34 + .6 * pulse, 1.4 + 1.2 * pulse);
-          }
-        });
       }
     };
   }
@@ -394,7 +344,7 @@
     };
   }
 
-  const makers = { lorenz, ulam, quantifiers, corner, construction, strands };
+  const makers = { hopf, ulam, quantifiers, corner, none, strands };
   const views = stages.map(() => ({ pan: 0, tilt: 0 }));
   let paused = reduced.matches;
   let frame = 0;
@@ -601,7 +551,6 @@
   motion.addEventListener("click", () => setPaused(!paused));
   reduced.addEventListener("change", e => setPaused(e.matches));
   addEventListener("themechange", paint);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; });
   canvas.addEventListener("webglcontextrestored", () => { frame = 0; setup(); resize(); paint(); });
   new ResizeObserver(resize).observe(canvas);

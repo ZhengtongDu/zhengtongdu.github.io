@@ -23,7 +23,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --page: #fafaf6;
   --ink: #152f40;
   --text: #273e49;
@@ -40,31 +40,12 @@
   --p1: #1c4f78;
   --p2: #cf4a1c;
   --glow: 0;
+  --uv: #6a21d9;
+  --beam: #8d4bff;
   --serif: Newsreader, Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
   --sans: "Source Sans 3", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --page: #101b21;
-    --ink: #eef4f4;
-    --text: #d2dede;
-    --sub: #aabbbe;
-    --line: #3a5259;
-    --faint: #2c424b;
-    --link: #8cdbcf;
-    --hint: #557e7a;
-    --accent: #ff9977;
-    --cool: #a0baff;
-    --disk: #73d8c6;
-    --diagram: #73cdbc;
-    --p0: #46dcc4;
-    --p1: #6ea8ff;
-    --p2: #ff8a5c;
-    --glow: 1;
-  }
-}
-:root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --page: #101b21;
@@ -83,6 +64,8 @@
   --p1: #6ea8ff;
   --p2: #ff8a5c;
   --glow: 1;
+  --uv: #d3b0ff;
+  --beam: #7b3dff;
 }
 
 * { box-sizing: border-box; }
@@ -345,6 +328,7 @@ html:lang(zh) .resources a { font-size: 1rem; }
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 html:not(.js) :is(#field, .stage, .strand, .switches) { display: none; }
 .still-image { width: 100%; height: auto; }
+.js .still-image { display: none; }
 .mast {
   position: sticky;
   top: 0;
@@ -404,11 +388,6 @@ h1:lang(zh) { font-size: clamp(3.6rem, 7.4vw, 6.4rem); }
 h1 .name { display: block; }
 .word, .word > span { display: inline-block; }
 .word { white-space: nowrap; }
-.word > span {
-  font-weight: calc(500 + 300 * var(--near, 0));
-  translate: 0 calc(-.07em * var(--near, 0));
-  color: color-mix(in srgb, var(--accent) calc(100% * var(--near, 0)), var(--ink));
-}
 h1 .alias { display: block; margin-top: .55em; font: 500 .34em/1.2 var(--serif); letter-spacing: .06em; color: var(--sub); }
 h1 .alias:lang(en) { letter-spacing: -.01em; }
 
@@ -416,7 +395,20 @@ h1 .alias:lang(en) { letter-spacing: -.01em; }
 .pubs .paper-head { display: block; }
 .pubs .venue { display: block; margin-top: .3rem; }
 .pubs figure { width: min(100%, 78svh); margin-inline: auto; }
-.js .interactive .scene :is(.outer, .inner, .tangent) { stroke-opacity: .4; }
+/* UV lamp */
+.interactive .plate { touch-action: pan-y; }
+@media (hover: hover) { .interactive .plate { cursor: none; } }
+.uv { --cool: var(--uv); --sub: var(--uv); filter: drop-shadow(0 0 5px var(--uv)); }
+.scene.uv :is(.guide, .guide-circle, .right-triangle) { stroke-width: 2.1; opacity: 1; }
+.uv text { stroke: none; font-weight: 600; }
+.with-aux .uv { mask: none; }
+.with-aux :is(.light, .torch) { display: none; }
+.with-aux .plate { cursor: auto; }
+.violet { stop-color: var(--beam); }
+.white { stop-color: #fff; }
+.torch .body { fill: var(--ink); }
+.torch .lens { stroke: var(--uv); stroke-width: 3; stroke-linecap: round; }
+.torch, .light { pointer-events: none; }
 .scores { list-style: none; margin: 1.2rem 0; padding: 0; display: grid; gap: .9rem; }
 .score { font-weight: 600; color: var(--ink); font-size: 1.04rem; font-variant-numeric: tabular-nums; }
 .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: .4rem; max-width: 445px; }
@@ -434,7 +426,6 @@ h1 .alias:lang(en) { letter-spacing: -.01em; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.still) .mark path { stroke-dasharray: 1; animation: ink 1.1s .15s cubic-bezier(.5,0,.2,1) backwards; }
   html:not(.still) .mark .exists { animation-delay: .55s; }
-  .word > span { transition: font-weight .25s, translate .25s, color .25s; }
   html:not(.still) .word > span { animation: rise .8s calc(var(--i, 0) * 38ms) cubic-bezier(.2,.8,.2,1) backwards; }
   html:not(.still) .score:not(.seen) .on { scale: 0; }
   .dots .on { transition: scale .4s var(--d) cubic-bezier(.3,1.7,.5,1); }
@@ -496,7 +487,7 @@ html:not(.js) .path { display: block; min-height: 0; }
 @media print {
   @page { margin: 16mm; }
   html:root :is(.words, .studies li) { animation: none; }
-  :root { color-scheme: light; --page: white; --text: #222; --ink: #172a35; --link: #145a57; --sub: #444; --accent: #9d391f; --line: #bbb; }
+  :root, :root[data-theme] { color-scheme: light; --page: white; --text: #222; --ink: #172a35; --link: #145a57; --sub: #444; --accent: #9d391f; --line: #bbb; --hint: #999; --cool: #375ca5; }
   #field, .stage, .strand, .switches, .scores .dots, .mast, .contacts .cv, .proof-note, figure, footer, .out, .bib { display: none; }
   .wrap { width: 100%; margin: 0; }
   .scene-row, .path { padding: 10pt 0; display: block; min-height: 0; }
