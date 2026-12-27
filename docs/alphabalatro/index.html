@@ -2,12 +2,12 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Two models trained on demonstrations each won one of 1,024 simulated Gold Stake runs with the Checkered Deck. Replay the smaller model’s final hand in Balatro.">
+  <meta name="description" content="Two suits, eight cards, one more hand. AlphaBalatro is Zhengtong Du’s independent Balatro project on the Checkered Deck at Gold Stake.">
   <meta name="author" content="Zhengtong Du">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>AlphaBalatro · Learning to play Balatro · Zhengtong Du</title>
+  <title>AlphaBalatro · Balatro · Zhengtong Du</title>
   <script>
     document.documentElement.classList.add("js");
     try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; }
@@ -21,20 +21,21 @@
   <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.com/alphabalatro/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="AlphaBalatro · Zhengtong Du">
-  <meta property="og:description" content="The model needs 28,936 more points. Which five of the eight cards will it play?">
+  <meta property="og:description" content="Two suits, eight cards, one more hand.">
   <meta property="og:url" content="https://zhengtongdu.com/alphabalatro/">
-  <meta property="og:image" content="https://zhengtongdu.com/assets/alphabalatro.png">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/alphabalatro.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AlphaBalatro picking five spades from a hand of eight cards.">
+  <meta property="og:image:alt" content="The AlphaBalatro logo beside a fan of spades and hearts made of light, with three gold chips.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=12">
-  <link rel="stylesheet" href="../assets/projects.css?v=1">
-  <link rel="stylesheet" href="../assets/alpha-motion.css?v=1">
+  <link rel="stylesheet" href="../assets/projects.css?v=3">
   <script src="../assets/motion.js?v=4" defer></script>
-  <script src="../assets/alpha-motion.js?v=2" defer></script>
+  <script src="../assets/deck.js?v=2" defer></script>
+  <script src="../assets/game-field.js?v=2" defer></script>
 </head>
-<body class="project-page">
+<body class="project-page balatro">
   <a class="skip" href="#project">Skip to content</a>
   <header class="mast"><div class="wrap">
     <a class="mark" href="../" aria-label="Zhengtong Du, home">
@@ -51,61 +52,95 @@
       </button>
     </div>
   </div></header>
-  <main class="wrap" id="project">
-    <div class="project-intro">
-      <div>
-        <div class="project-label">Balatro · Learning from demonstrations</div>
-        <h1>AlphaBalatro</h1>
-        <h2 class="question">28,936 points short. Which five cards?</h2>
-        <p>I use <i>Balatro</i> to study how an agent decides what to play, discard and buy without knowing the next draw. At step 273 of this run in the original game, the 2.14M-parameter model has 371,064 points and needs 400,000 to win.</p>
-        <p>It picks the five spades from a hand of eight cards. The two queens, ten, six and two make a flush. With this run’s upgrades and bonuses, the hand scores 139,784 points, bringing the total to <strong>510,848</strong>.</p>
-      </div>
-      <figure class="alpha-figure" data-alpha="balatro"></figure>
+
+  <main class="show" id="project" data-game="balatro">
+    <div class="deck">
+      <section class="slide" id="title" aria-label="AlphaBalatro">
+        <div class="page stage-set title-table">
+          <h1>
+            <span class="sr-only">AlphaBalatro</span>
+            <svg class="logo logo-balatro" viewBox="62 4 436 186" aria-hidden="true" focusable="false">
+              <text class="small" x="287" y="42">ALPHA</text>
+              <path class="suit-a" transform="translate(168 31) scale(1.7)" d="M0-5.500C7 0 5 3.600 2.400 3.600 1.200 3.600.4 2.800 0 2 .2 3.600.8 5 1.800 5.800H-1.800C-.8 5-.2 3.600 0 2-.4 2.800-1.200 3.600-2.400 3.600-5 3.600-7 0 0-5.500Z"/>
+              <path class="suit-b" transform="translate(392 31) scale(1.7)" d="M0 5C-7 0-5-5-2.200-5-.8-5 0-3.600 0-3 0-3.600.8-5 2.200-5 5-5 7 0 0 5Z"/>
+              <g transform="rotate(-15 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">B</text></g>
+              <g transform="rotate(-10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+              <g transform="rotate(-5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">L</text></g>
+              <g><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+              <g transform="rotate(5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">T</text></g>
+              <g transform="rotate(10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">R</text></g>
+              <g transform="rotate(15 280 760)"><circle class="gold" cx="282" cy="109" r="29"/><circle class="teeth" cx="282" cy="109" r="37" stroke-dasharray="14.530"/><circle class="rim" cx="282" cy="109" r="42"/><circle class="rim" cx="282" cy="109" r="16"/></g>
+            </svg>
+          </h1>
+          <div class="art" data-art="fan"><img class="still-art" src="../assets/cards.svg" width="520" height="330" alt="Five cards in a fan, alternating spades and hearts, above three gold chips."></div>
+          <div class="copy">
+            <p class="lead">Two suits, eight cards, one more hand.</p>
+            <p class="small">An independent <i>Balatro</i> project by Zhengtong Du</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="checkered" aria-labelledby="checkered-title">
+        <div class="page">
+          <div class="copy">
+            <p class="kicker">Checkered Deck, Gold Stake</p>
+            <h2 id="checkered-title">Only spades and hearts</h2>
+            <p>Twenty-six of each, so a flush is never far away. Gold Stake is as hard as the game gets. Next up, five spades with the whole run riding on them.</p>
+          </div>
+          <div class="art" data-art="board" role="img" aria-label="A checkered board of 52 tiles inside a gold chip. The tiles turn into 26 spades and 26 hearts."></div>
+        </div>
+      </section>
+
+      <section class="slide" id="last-hand" aria-labelledby="hand-title">
+        <div class="page stage-set">
+          <div class="copy">
+            <h2 id="hand-title">28,936 points short</h2>
+            <p>Eight cards in hand. The smaller model plays five spades, Q, Q, 10, 6 and 2. The flush scores 139,784 and the run ends on <strong>510,848</strong>, a win.</p>
+            <button class="act" type="button">Play the hand</button>
+            <p class="small">Step 273 of a run in the original game. It stood at 371,064 and needed 400,000.</p>
+          </div>
+          <div class="art" data-art="hand" role="img" aria-label="Five spades, Q, Q, 10, 6 and 2, scatter and gather into the number 510,848."></div>
+        </div>
+      </section>
+
+      <section class="slide" id="one-win" aria-labelledby="win-title">
+        <div class="page flip">
+          <div class="copy">
+            <h2 id="win-title">One win in 1,024</h2>
+            <strong class="win-rate">0.10%</strong>
+            <p>I trained two models. Each played the same 1,024 simulated starts and won once, on a different start. Each chip here holds 1,024 lights, with one in gold.</p>
+            <p>The 599M-parameter model reached Ante 8 in 8 runs, and the 2.14M model in 5. Both later replayed their winning starts in the original game and won again. Those replays are not counted twice.</p>
+            <p class="small">Checkered Deck, Gold Stake, no search. A win means beating the Ante 8 boss. The 95% Wilson interval for each model is 0.02% to 0.55%. <time datetime="2026-12-27">December 27, 2026</time></p>
+          </div>
+          <div class="art" data-art="chips" role="img" aria-label="Two chips, one for each model. Each is made of 1,024 points of light and one of them is gold."></div>
+        </div>
+      </section>
+
+      <section class="slide" id="shuffle" aria-labelledby="shuffle-title">
+        <div class="page stage-set finale">
+          <div class="copy">
+            <h2 id="shuffle-title">Shuffle up</h2>
+            <ul class="boards">
+              <li><a href="https://balatrobench.com/">BalatroBench models<span class="out" aria-hidden="true">↗</span></a>
+                <small>See how far language models get and how reliably they use tools to act.</small></li>
+              <li><a href="https://balatrobench.com/community.html">BalatroBench community<span class="out" aria-hidden="true">↗</span></a>
+                <small>One language model plays every submitted strategy on the Red Deck at White Stake, three runs on each of five fixed seeds.</small></li>
+            </ul>
+            <p class="small">Both boards rank by average round reached. AlphaBalatro counts full wins at Gold Stake. It is an independent, unofficial project and has not been submitted to either board.</p>
+            <p class="onward"><a href="../alphaspire/">AlphaSpire →</a><a href="../">Zhengtong Du · Home</a></p>
+          </div>
+          <div class="art" data-art="shuffle" role="img" aria-label="A deck of cards shuffles along a figure eight."></div>
+        </div>
+      </section>
     </div>
-    <section class="results trained" aria-labelledby="model-title">
-      <div>
-        <h2 id="model-title">Full-run win rate</h2>
-        <strong class="win-rate">0.10%</strong>
-        <p class="context">1 of 1,024 simulations per model<br>Checkered Deck · Gold Stake<br><time datetime="2026-12-27">December 27, 2026</time></p>
-      </div>
-      <div>
-        <table>
-          <caption class="sr-only">Both models played the same 1,024 simulated starts</caption>
-          <thead><tr><th scope="col">Parameters</th><th scope="col">Reached Ante 8</th><th scope="col">Wins</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">599M</th><td>8</td><td>1</td></tr>
-            <tr><th scope="row">2.14M</th><td>5</td><td>1</td></tr>
-          </tbody>
-        </table>
-        <p>I trained both models on full runs from several rule-based strategies. Each then played the same 1,024 new seeds independently, without search. Each won once, on a different seed. A win requires defeating the Ante 8 boss.</p>
-        <p class="context">With just one success per model, the 95% Wilson interval for each win rate spans 0.02% to 0.55%.</p>
-      </div>
-    </section>
-    <section class="results" aria-labelledby="results-title">
-      <div>
-        <h2 id="results-title">Back in the original game</h2>
-        <p class="context">Each model played its winning seed again to check whether it could reproduce the win. Each seed counts once in the results.</p>
-      </div>
-      <div>
-        <p>Both models made fresh decisions throughout the run. The larger model scored <strong>555,196 points</strong> in 236 actions. The smaller one scored <strong>510,848 points</strong> in 273 actions. The game confirmed both wins.</p>
-        <p>In a separate test with 128 random starts in the original game, a rule-based policy reached Ante 8 six times and won once (0.78%).</p>
-      </div>
-    </section>
-    <section class="results boards" aria-labelledby="boards-title">
-      <div>
-        <h2 id="boards-title">External leaderboards</h2>
-        <p class="context">Both boards rank entries by the average round reached. AlphaBalatro measures full-run wins on Gold Stake. Its results have not been submitted to either board.</p>
-      </div>
-      <div>
-        <p class="context"><a href="https://balatrobench.com/">BalatroBench model leaderboard<span class="out" aria-hidden="true">↗</span></a><br>Compare how far language models get and how reliably they use tools to take actions.</p>
-        <p class="context"><a href="https://balatrobench.com/community.html">BalatroBench community strategies<span class="out" aria-hidden="true">↗</span></a><br>A single language model plays each submitted strategy on the Red Deck at White Stake, with three runs per seed across five fixed seeds.</p>
-      </div>
-    </section>
   </main>
-  <footer class="wrap">
-    <a href="../">Zhengtong Du · Home</a>
-    <small>Independent, unofficial research project</small>
-    <a href="../alphaspire/">AlphaSpire <span aria-hidden="true">→</span></a>
-  </footer>
+
+  <nav class="pager" aria-label="Pages">
+    <button class="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+    <ol class="stops"></ol>
+    <span class="count" aria-hidden="true">1 / 5</span>
+    <button class="next" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <span class="sr-only" role="status"></span>
+  </nav>
 </body>
 </html>

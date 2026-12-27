@@ -4,48 +4,59 @@
   <meta charset="utf-8">
   <title>Game AI · Link previews</title>
   <link rel="stylesheet" href="../docs/assets/site.css">
-  <link rel="stylesheet" href="../docs/assets/alpha-motion.css">
-  <script src="../docs/assets/alpha-motion.js" defer></script>
+  <link rel="stylesheet" href="../docs/assets/projects.css">
+  <script src="../docs/assets/game-field.js" defer></script>
   <style>
-    .card {
-      display: grid;
-      grid-template-columns: 1fr 472px;
-      grid-template-rows: auto 1fr auto;
-      align-items: center;
-      width: 1200px;
-      height: 630px;
-      padding: 56px 60px 50px 72px;
-      background: var(--page);
-    }
-    .byline, .subject { display: flex; gap: 20px; align-items: center; font: 500 28px/1.3 var(--sans); }
-    .byline { color: var(--link); }
-    .subject { border-top: 1px solid var(--line); padding-top: 24px; grid-column: 1 / -1; justify-content: space-between; }
-    h2 { font-size: 98px; letter-spacing: -.055em; margin: 0 0 12px; }
-    p { font: 450 31px/1.35 var(--sans); color: var(--sub); max-width: 520px; }
-    .alpha-figure { grid-column: 2; grid-row: 1 / 3; align-self: start; }
-    .alpha-bar, .alpha-say, .alpha-hit { display: none; }
-    .subject span { color: var(--accent); }
+    /* 每张卡片 1200 x 630，画面停在代表性的静止帧 */
+    .card { width: 1200px; height: 630px; overflow: hidden; color: var(--ink); background: var(--page); }
+    .card .art { position: absolute; }
+    .byline { position: absolute; display: flex; gap: 16px; align-items: center; font: 500 26px/1.3 var(--sans); color: var(--sub); }
+    .byline img { width: 42px; height: 42px; }
+    .card p { font: 500 40px/1.2 var(--serif); color: var(--ink); }
+    #alphaspire .byline { left: 72px; top: 52px; }
+    #alphaspire .art { right: 40px; top: 22px; width: 520px; height: 586px; }
+    #alphaspire .title { position: absolute; left: 72px; bottom: 66px; width: 520px; }
+    #alphaspire p { margin-top: 34px; }
+    #alphabalatro .byline { left: 60px; top: 52px; }
+    #alphabalatro .art { right: 26px; top: 92px; width: 620px; height: 440px; }
+    #alphabalatro .title { position: absolute; left: 60px; top: 190px; width: 500px; text-align: center; }
+    #alphabalatro p { margin-top: 30px; font-size: 34px; }
   </style>
 </head>
 <body>
   <main>
-    <article class="card" id="alphaspire">
-      <div class="byline"><img src="../docs/assets/mark.svg" width="48" height="48" alt="">Zhengtong Du · Game AI</div>
-      <div>
-        <h2>AlphaSpire</h2>
-        <p>Three moves, twenty simulations,<br>no wins. What would you try next?</p>
+    <article class="card spire" id="alphaspire" data-game="spire" data-eager>
+      <div class="byline"><img src="../docs/assets/mark.svg" alt="">Zhengtong Du · Slay the Spire 2</div>
+      <div class="art" data-art="tower"></div>
+      <div class="title">
+        <svg class="logo logo-spire" viewBox="0 0 426 246" role="img" aria-label="AlphaSpire">
+          <path class="big" d="M71 140H29L11 164 62 206 44 231H1M102 240V140H146L163 163.500 146 187H102M270 240V140H314L331 163.500 314 187H270M294 187 330 240M424 140H368V231H424M368 185H412"/>
+          <path class="small" d="M2 108 16 73 30 108M8 97H24M42 71V105H60M73 108V74H88L95 83.500 88 93H73M108 71V108M130 71V108M108 90H130M141 108 155 73 169 108M147 97H163"/>
+          <path class="stairs" d="M424 108H388V96H352V84H316V72H280V60H250"/>
+          <path class="keep" fill-rule="evenodd" d="M196 240 203 112H195L200 96 216 28 232 96 237 112H229L236 240ZM216 126 211 136 216 146 221 136ZM216 162 211 172 216 182 221 172ZM209 240H223V216L216 206 209 216Z"/>
+          <path class="flame" d="M216 0C223 10 226 16 216 28 206 16 209 10 216 0Z"/>
+        </svg>
+        <p>Pick a path. Keep climbing.</p>
       </div>
-      <figure class="alpha-figure" data-alpha="spire"></figure>
-      <div class="subject">Slay the Spire 2 <span>Monte Carlo tree search</span></div>
     </article>
-    <article class="card" id="alphabalatro">
-      <div class="byline"><img src="../docs/assets/mark.svg" width="48" height="48" alt="">Zhengtong Du · Game AI</div>
-      <div>
-        <h2>AlphaBalatro</h2>
-        <p>Eight cards, 28,936 points to go.<br>Which five would you play?</p>
+    <article class="card balatro" id="alphabalatro" data-game="balatro" data-eager>
+      <div class="byline"><img src="../docs/assets/mark.svg" alt="">Zhengtong Du · Balatro</div>
+      <div class="art" data-art="fan"></div>
+      <div class="title">
+        <svg class="logo logo-balatro" viewBox="62 4 436 186" role="img" aria-label="AlphaBalatro">
+          <text class="small" x="287" y="42">ALPHA</text>
+          <path class="suit-a" transform="translate(168 31) scale(1.7)" d="M0-5.500C7 0 5 3.600 2.400 3.600 1.200 3.600.4 2.800 0 2 .2 3.600.8 5 1.800 5.800H-1.800C-.8 5-.2 3.600 0 2-.4 2.800-1.200 3.600-2.400 3.600-5 3.600-7 0 0-5.500Z"/>
+          <path class="suit-b" transform="translate(392 31) scale(1.7)" d="M0 5C-7 0-5-5-2.200-5-.8-5 0-3.600 0-3 0-3.600.8-5 2.200-5 5-5 7 0 0 5Z"/>
+          <g transform="rotate(-15 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">B</text></g>
+          <g transform="rotate(-10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+          <g transform="rotate(-5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">L</text></g>
+          <g><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+          <g transform="rotate(5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">T</text></g>
+          <g transform="rotate(10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">R</text></g>
+          <g transform="rotate(15 280 760)"><circle class="gold" cx="282" cy="109" r="29"/><circle class="teeth" cx="282" cy="109" r="37" stroke-dasharray="14.530"/><circle class="rim" cx="282" cy="109" r="42"/><circle class="rim" cx="282" cy="109" r="16"/></g>
+        </svg>
+        <p>Two suits, eight cards, one more hand.</p>
       </div>
-      <figure class="alpha-figure" data-alpha="balatro"></figure>
-      <div class="subject">Balatro <span>Learning from demonstrations</span></div>
     </article>
   </main>
 </body>

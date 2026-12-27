@@ -2,12 +2,12 @@
 <html lang="zh-Hans" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="AlphaSpire 的学生模型在《杀戮尖塔 2》愚者 A10 的 1,024 个独立开局中通关 205 局。查看一次树搜索推演和另一项束搜索评测。">
+  <meta name="description" content="一座高塔，满是岔路的地图，还有 205 次登顶。AlphaSpire 是杜政彤的《杀戮尖塔 2》独立研究项目。">
   <meta name="author" content="杜政彤">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>AlphaSpire · 杀戮尖塔 2 的决策与搜索 · 杜政彤</title>
+  <title>AlphaSpire · 杀戮尖塔 2 · 杜政彤</title>
   <script>
     document.documentElement.classList.add("js");
     try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; }
@@ -21,20 +21,21 @@
   <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.com/alphaspire/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="AlphaSpire · 杜政彤">
-  <meta property="og:description" content="三个出牌方案，20 次推演全输。第 21 次，搜索算法会试哪一个？">
+  <meta property="og:description" content="选一条路，往塔顶爬。">
   <meta property="og:url" content="https://zhengtongdu.com/zh/alphaspire/">
-  <meta property="og:image" content="https://zhengtongdu.com/assets/alphaspire.png">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/alphaspire.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AlphaSpire 在三个出牌方案间分配推演次数。">
+  <meta property="og:image:alt" content="AlphaSpire 标志和一座由光点组成的高塔，火光盘旋而上。">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/site.css?v=12">
-  <link rel="stylesheet" href="../../assets/projects.css?v=1">
-  <link rel="stylesheet" href="../../assets/alpha-motion.css?v=1">
+  <link rel="stylesheet" href="../../assets/projects.css?v=3">
   <script src="../../assets/motion.js?v=4" defer></script>
-  <script src="../../assets/alpha-motion.js?v=2" defer></script>
+  <script src="../../assets/deck.js?v=2" defer></script>
+  <script src="../../assets/game-field.js?v=2" defer></script>
 </head>
-<body class="project-page">
+<body class="project-page spire">
   <a class="skip" href="#project">跳至正文</a>
   <header class="mast"><div class="wrap">
     <a class="mark" href="../" aria-label="杜政彤的主页">
@@ -51,66 +52,92 @@
       </button>
     </div>
   </div></header>
-  <main class="wrap" id="project">
-    <div class="project-intro">
-      <div>
-        <div class="project-label">杀戮尖塔 2 · 蒙特卡洛树搜索</div>
-        <h1 lang="en">AlphaSpire</h1>
-        <h2 class="question">第 21 次，为什么选防御？</h2>
-        <p>我用《杀戮尖塔 2》研究 AI 如何选牌。第 49 层的第二回合，只剩 19 点生命和 2 点能量。三个出牌方案里，A 和 B 各试了 7 次，C 试了 6 次，全部输了。</p>
-        <p>这时，UCT 算法会优先探索试得最少的方案。第 21 次推演从 C 开始，先打出防御，最终获胜。现在三个方案都试了 7 次，C 有了第一场胜利。</p>
-      </div>
-      <figure class="alpha-figure" data-alpha="spire"></figure>
-    </div>
-    <section class="results trained" aria-labelledby="student-title">
-      <div>
-        <h2 id="student-title">学生模型通关率</h2>
-        <strong class="win-rate">20.02%</strong>
-        <p class="context">205 / 1,024 局 · 愚者 A10<br><time datetime="2026-12-27">2026 年 12 月 27 日</time></p>
-      </div>
-      <div>
-        <p>我用 <a href="https://github.com/YuuLuo/spirenet/releases/tag/v2.2">SpireNet</a> 的示范训练了一个约 241 万参数的学生模型。它把一次决策分为三层，依次给行动种类、具体物品和目标打分，再选出得分最高的完整动作。</p>
-        <p>在 v0.114.0 单人标准模式下，模型独立玩了 1,024 个训练和选型时都没见过的开局。每局只试一次，全程没有教师提示、搜索或读档。738 局击败了第一位首领，<strong>205 局最终通关</strong>。</p>
-        <p class="context">整局通关率的 Wilson 95% 置信区间为 17.68% 至 22.58%。上方的树搜索演示来自单独的教学实验。</p>
-      </div>
-    </section>
-    <section class="results" aria-labelledby="results-title">
-      <div>
-        <h2 id="results-title">多看几步，能多赢几局？</h2>
-        <p class="context">公开模型加搜索的评测使用另一批 1,024 个固定开局。游戏版本为 v0.114.0，单人标准模式，愚者 A10。两组共用 <a href="https://github.com/YuuLuo/spirenet/releases/tag/v2.2">SpireNet v2.2</a> 的愚者 EMA 权重，每组在每个开局只试一次。</p>
-      </div>
-      <div>
-        <table>
-          <caption class="sr-only">同一起点下两种决策方法的整局成绩</caption>
-          <thead><tr><th scope="col">决策方法</th><th scope="col">胜场</th><th scope="col">通关率</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">直接按模型首选行动</th><td>883</td><td>86.23%</td></tr>
-            <tr><th scope="row">加入束搜索（AC1）</th><td>917</td><td>89.55%</td></tr>
-          </tbody>
-        </table>
-        <p>AC1 在部分精英战和首领战中，借助 <a href="https://github.com/Tianchen-tech/SpireNetFool">SpireNetFool</a> 的束搜索比较几种出牌顺序。59 个开局只有 AC1 通关，另有 25 个开局只有模型首选组通关。两者相抵，AC1 <strong>多赢 34 局</strong>，通关率提高 3.32 个百分点。</p>
-        <p class="context">按起点配对重采样，通关率差值的 95% 置信区间为 1.56 至 5.08 个百分点。这个结果只适用于上述评测条件。</p>
-        <div class="access">
-          <a class="project-link" href="https://alphaspire.zhengtongdu.com/" aria-describedby="restricted">进入 AlphaSpire 教学站<span aria-hidden="true">↗</span></a>
-          <small id="restricted">需授权访问</small>
+
+  <main class="show" id="project" data-game="spire">
+    <div class="deck">
+      <section class="slide" id="title" aria-label="AlphaSpire">
+        <div class="page">
+          <div class="copy">
+            <h1 lang="en">
+              <span class="sr-only">AlphaSpire</span>
+              <svg class="logo logo-spire" viewBox="0 0 426 246" aria-hidden="true" focusable="false">
+                <path class="big" d="M71 140H29L11 164 62 206 44 231H1M102 240V140H146L163 163.500 146 187H102M270 240V140H314L331 163.500 314 187H270M294 187 330 240M424 140H368V231H424M368 185H412"/>
+                <path class="small" d="M2 108 16 73 30 108M8 97H24M42 71V105H60M73 108V74H88L95 83.500 88 93H73M108 71V108M130 71V108M108 90H130M141 108 155 73 169 108M147 97H163"/>
+                <path class="stairs" d="M424 108H388V96H352V84H316V72H280V60H250"/>
+                <path class="keep" fill-rule="evenodd" d="M196 240 203 112H195L200 96 216 28 232 96 237 112H229L236 240ZM216 126 211 136 216 146 221 136ZM216 162 211 172 216 182 221 172ZM209 240H223V216L216 206 209 216Z"/>
+                <path class="flame" d="M216 0C223 10 226 16 216 28 206 16 209 10 216 0Z"/>
+              </svg>
+            </h1>
+            <p class="lead">选一条路，往塔顶爬。</p>
+            <p class="small">杜政彤的《杀戮尖塔 2》独立研究项目</p>
+          </div>
+          <div class="art" data-art="tower"><img class="still-art" src="../../assets/spire.svg" width="400" height="480" alt="一座由光点组成的高塔，火光沿阶梯盘旋而上，塔顶燃着火焰。"></div>
         </div>
-      </div>
-    </section>
-    <section class="results boards" aria-labelledby="boards-title">
-      <div>
-        <h2 id="boards-title">外部排行榜</h2>
-        <p class="context">各榜单的角色、版本和计分规则不同。AlphaSpire 的成绩来自项目独立评测，未向这些榜单提交。</p>
-      </div>
-      <div>
-        <p class="context"><a href="https://epoch.ai/benchmarks/spireclimb?tab=leaderboard&amp;view=graph">Epoch AI · SpireClimb 模型榜<span class="out" aria-hidden="true">↗</span></a><br>总榜将两代游戏的通关率各计一半。二代评测固定在 v0.107.1，五个角色各玩 15 局，未包含愚者。</p>
-        <p class="context"><a href="https://sts2.fun/#leaderboard">STS2 社区玩家榜<span class="out" aria-hidden="true">↗</span></a><br>按玩家上传的对局统计胜率、最快通关时间和最长连胜。可以切换到 A10+ 查看高进阶对局。</p>
-      </div>
-    </section>
+      </section>
+
+      <section class="slide" id="paths" aria-labelledby="paths-title">
+        <div class="page flip">
+          <div class="copy">
+            <h2 id="paths-title">条条路都往上走</h2>
+            <p>怪物、营火、商店，尽头是首领。每一局都有一张新地图，离开的房间不能再回去。</p>
+            <button class="act" type="button">换一条路</button>
+          </div>
+          <div class="art" data-art="paths" role="img" aria-label="一张满是岔路的地图。其中一条路从底部逐段点亮，通向顶端的星芒。"></div>
+        </div>
+      </section>
+
+      <section class="slide" id="floor-49" aria-labelledby="floor-title">
+        <div class="page">
+          <div class="copy">
+            <p class="kicker">第 49 层，第 2 回合</p>
+            <h2 id="floor-title">只剩 19 点生命</h2>
+            <p>手里还有 2 点能量。对这个局面反复模拟，前二十次全输了。第二十一次先打出防御，最终获胜。</p>
+            <p class="small">片段来自单独的教学示例</p>
+          </div>
+          <div class="art" data-art="shield" role="img" aria-label="盾牌散开二十次，最后变成金色。下方 21 颗珠子记录模拟次数。"></div>
+        </div>
+      </section>
+
+      <section class="slide" id="summit" aria-labelledby="summit-title">
+        <div class="page flip">
+          <div class="copy">
+            <h2 id="summit-title">205 次登顶</h2>
+            <strong class="win-rate">20.02%</strong>
+            <p>愚者 A10，1,024 局通关 205 局。塔上每扇窗都是一局，亮着的都通关了。</p>
+            <p>我训练的学生模型在每个开局只玩一次，全程没有搜索、提示或读档。这些开局它以前都没见过。738 局击败了第一位首领。</p>
+            <p class="small">v0.114.0 单人标准模式。通关率的 Wilson 95% 置信区间为 17.68% 至 22.58%。模型学习了 <a href="https://github.com/YuuLuo/spirenet/releases/tag/v2.2">SpireNet</a> 的示范。<time datetime="2026-12-27">2026 年 12 月 27 日</time></p>
+          </div>
+          <div class="art" data-art="windows" role="img" aria-label="一座有 1,024 扇窗的高塔，其中 205 扇亮着。"></div>
+        </div>
+      </section>
+
+      <section class="slide" id="campfire" aria-labelledby="campfire-title">
+        <div class="page">
+          <div class="copy">
+            <h2 id="campfire-title">在营火边歇一会儿</h2>
+            <p>看看其他人爬到了哪里。</p>
+            <ul class="boards">
+              <li><a href="https://epoch.ai/benchmarks/spireclimb?tab=leaderboard&amp;view=graph">Epoch AI · SpireClimb 模型榜<span class="out" aria-hidden="true">↗</span></a>
+                <small>语言模型挑战两代游戏，成绩各占一半。二代使用 v0.107.1，五个角色各玩 15 局，未包含愚者。</small></li>
+              <li><a href="https://sts2.fun/#leaderboard">STS2 社区玩家榜<span class="out" aria-hidden="true">↗</span></a>
+                <small>按玩家上传的对局统计胜率、最快通关时间和最长连胜。选择 A10+ 可以查看高进阶对局。</small></li>
+            </ul>
+            <p class="small">AlphaSpire 是个人独立研究项目，与游戏官方无关。成绩来自我自己的评测，未向这两张榜单提交。</p>
+            <p class="access"><a href="https://alphaspire.zhengtongdu.com/">AlphaSpire 教学站<span class="out" aria-hidden="true">↗</span></a> <small>需授权访问</small></p>
+            <p class="onward"><a href="../alphabalatro/" lang="en">AlphaBalatro →</a><a href="../">杜政彤 · 个人主页</a></p>
+          </div>
+          <div class="art" data-art="camp" role="img" aria-label="一堆营火，交叉的木柴外围着一圈石头，火星向上飘。"></div>
+        </div>
+      </section>
+    </div>
   </main>
-  <footer class="wrap">
-    <a href="../">杜政彤 · 个人主页</a>
-    <small>个人研究项目，与游戏官方无关</small>
-    <a href="../alphabalatro/" lang="en">AlphaBalatro <span aria-hidden="true">→</span></a>
-  </footer>
+
+  <nav class="pager" aria-label="翻页">
+    <button class="prev" type="button" aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+    <ol class="stops"></ol>
+    <span class="count" aria-hidden="true">1 / 5</span>
+    <button class="next" type="button" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <span class="sr-only" role="status"></span>
+  </nav>
 </body>
 </html>

@@ -31,13 +31,12 @@
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css?v=12">
   <link rel="stylesheet" href="assets/proof.css?v=5">
-  <link rel="stylesheet" href="assets/projects.css?v=1">
-  <link rel="stylesheet" href="assets/alpha-motion.css?v=1">
+  <link rel="stylesheet" href="assets/projects.css?v=3">
   <script src="assets/geometry.js" defer></script>
   <script src="assets/site.js?v=8" defer></script>
   <script src="assets/motion.js?v=4" defer></script>
   <script src="assets/field.js?v=6" defer></script>
-  <script src="assets/alpha-motion.js?v=2" defer></script>
+  <script src="assets/game-field.js?v=2" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -259,17 +258,42 @@
     <section class="games" id="projects" data-scene data-figure="none" aria-labelledby="games-title">
       <h2 id="games-title">Game AI</h2>
       <div class="project-pair">
-        <article id="alphaspire">
-          <div class="project-label">Slay the Spire 2 · Fool · Ascension 10</div>
-          <h3><a href="alphaspire/">AlphaSpire<span>View project →</span></a></h3>
-          <p class="project-rate"><strong>20.02%</strong><span>Student model win rate<br>205 wins in 1,024 held-out runs</span></p>
-          <figure class="alpha-figure" data-alpha="spire" aria-label="A separate tree search example"></figure>
+        <article id="alphaspire" data-game="spire">
+          <div class="art" data-art="tower"><img class="still-art" loading="lazy" src="assets/spire.svg" width="400" height="480" alt="A tower of light. Embers spiral up its stairs toward a flame at the top."></div>
+          <h3><a href="alphaspire/">
+            <span class="sr-only">AlphaSpire</span>
+            <svg class="logo logo-spire" viewBox="0 0 426 246" aria-hidden="true" focusable="false">
+              <path class="big" d="M71 140H29L11 164 62 206 44 231H1M102 240V140H146L163 163.500 146 187H102M270 240V140H314L331 163.500 314 187H270M294 187 330 240M424 140H368V231H424M368 185H412"/>
+              <path class="small" d="M2 108 16 73 30 108M8 97H24M42 71V105H60M73 108V74H88L95 83.500 88 93H73M108 71V108M130 71V108M108 90H130M141 108 155 73 169 108M147 97H163"/>
+              <path class="stairs" d="M424 108H388V96H352V84H316V72H280V60H250"/>
+              <path class="keep" fill-rule="evenodd" d="M196 240 203 112H195L200 96 216 28 232 96 237 112H229L236 240ZM216 126 211 136 216 146 221 136ZM216 162 211 172 216 182 221 172ZM209 240H223V216L216 206 209 216Z"/>
+              <path class="flame" d="M216 0C223 10 226 16 216 28 206 16 209 10 216 0Z"/>
+            </svg>
+          </a></h3>
+          <p class="game-line">Pick a path. Keep climbing.</p>
+          <p class="project-rate"><i>Slay the Spire 2</i>, Fool A10. Student model win rate <strong>20.02%</strong>, 205 of 1,024 runs.</p>
+          <p class="enter" aria-hidden="true">Step inside <span>→</span></p>
         </article>
-        <article id="alphabalatro">
-          <div class="project-label">Balatro · Checkered Deck · Gold Stake</div>
-          <h3><a href="alphabalatro/">AlphaBalatro<span>View project →</span></a></h3>
-          <p class="project-rate"><strong>0.10%</strong><span>Win rate per model<br>Both won 1 of 1,024 simulations</span></p>
-          <figure class="alpha-figure" data-alpha="balatro" aria-label="The smaller model’s final hand"></figure>
+        <article id="alphabalatro" data-game="balatro">
+          <div class="art" data-art="fan"><img class="still-art" loading="lazy" src="assets/cards.svg" width="520" height="330" alt="Five cards in a fan, alternating spades and hearts, above three gold chips."></div>
+          <h3><a href="alphabalatro/">
+            <span class="sr-only">AlphaBalatro</span>
+            <svg class="logo logo-balatro" viewBox="62 4 436 186" aria-hidden="true" focusable="false">
+              <text class="small" x="287" y="42">ALPHA</text>
+              <path class="suit-a" transform="translate(168 31) scale(1.7)" d="M0-5.500C7 0 5 3.600 2.400 3.600 1.200 3.600.4 2.800 0 2 .2 3.600.8 5 1.800 5.800H-1.800C-.8 5-.2 3.600 0 2-.4 2.800-1.200 3.600-2.400 3.600-5 3.600-7 0 0-5.500Z"/>
+              <path class="suit-b" transform="translate(392 31) scale(1.7)" d="M0 5C-7 0-5-5-2.200-5-.8-5 0-3.600 0-3 0-3.600.8-5 2.200-5 5-5 7 0 0 5Z"/>
+              <g transform="rotate(-15 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">B</text></g>
+              <g transform="rotate(-10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+              <g transform="rotate(-5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">L</text></g>
+              <g><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+              <g transform="rotate(5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">T</text></g>
+              <g transform="rotate(10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">R</text></g>
+              <g transform="rotate(15 280 760)"><circle class="gold" cx="282" cy="109" r="29"/><circle class="teeth" cx="282" cy="109" r="37" stroke-dasharray="14.530"/><circle class="rim" cx="282" cy="109" r="42"/><circle class="rim" cx="282" cy="109" r="16"/></g>
+            </svg>
+          </a></h3>
+          <p class="game-line">Two suits, eight cards, one more hand.</p>
+          <p class="project-rate"><i>Balatro</i>, Checkered Deck, Gold Stake. Two models each won 1 of 1,024 simulated runs, <strong>0.10%</strong>.</p>
+          <p class="enter" aria-hidden="true">Take a seat <span>→</span></p>
         </article>
       </div>
     </section>

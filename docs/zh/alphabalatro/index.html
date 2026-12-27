@@ -2,12 +2,12 @@
 <html lang="zh-Hans" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="AlphaBalatro 的两个示范学习模型在 1,024 个方格牌组金注模拟开局中各通关 1 局。回看小模型在原版游戏中通关的最后一手。">
+  <meta name="description" content="两种花色，八张手牌，再来一手。AlphaBalatro 是杜政彤的《小丑牌》独立研究项目，用方格牌组挑战金注。">
   <meta name="author" content="杜政彤">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>AlphaBalatro · 小丑牌的出牌与学习 · 杜政彤</title>
+  <title>AlphaBalatro · 小丑牌 · 杜政彤</title>
   <script>
     document.documentElement.classList.add("js");
     try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; }
@@ -21,20 +21,21 @@
   <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.com/alphabalatro/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="AlphaBalatro · 杜政彤">
-  <meta property="og:description" content="离通关还差 28,936 分。模型会从八张手牌中选出哪五张？">
+  <meta property="og:description" content="两种花色，八张手牌，再来一手。">
   <meta property="og:url" content="https://zhengtongdu.com/zh/alphabalatro/">
-  <meta property="og:image" content="https://zhengtongdu.com/assets/alphabalatro.png">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/alphabalatro.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AlphaBalatro 从八张手牌中选出五张黑桃。">
+  <meta property="og:image:alt" content="AlphaBalatro 标志和一把由光点组成的扇形手牌，黑桃与红桃相间，下方有三枚金色筹码。">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/site.css?v=12">
-  <link rel="stylesheet" href="../../assets/projects.css?v=1">
-  <link rel="stylesheet" href="../../assets/alpha-motion.css?v=1">
+  <link rel="stylesheet" href="../../assets/projects.css?v=3">
   <script src="../../assets/motion.js?v=4" defer></script>
-  <script src="../../assets/alpha-motion.js?v=2" defer></script>
+  <script src="../../assets/deck.js?v=2" defer></script>
+  <script src="../../assets/game-field.js?v=2" defer></script>
 </head>
-<body class="project-page">
+<body class="project-page balatro">
   <a class="skip" href="#project">跳至正文</a>
   <header class="mast"><div class="wrap">
     <a class="mark" href="../" aria-label="杜政彤的主页">
@@ -51,61 +52,95 @@
       </button>
     </div>
   </div></header>
-  <main class="wrap" id="project">
-    <div class="project-intro">
-      <div>
-        <div class="project-label">小丑牌 · 示范学习</div>
-        <h1 lang="en">AlphaBalatro</h1>
-        <h2 class="question">还差 28,936 分，打哪五张？</h2>
-        <p>我用《小丑牌》研究 AI 如何在看不到下一张牌时，决定出牌、弃牌和购买道具。这一局由 214 万参数的小模型在原版游戏中完成。第 273 步前，它已有 371,064 分，通关需要 400,000 分。</p>
-        <p>模型从八张牌中选出五张黑桃，分别是 Q、Q、10、6 和 2。这手同花在当时的牌组和道具组合下拿到 139,784 分，最终以 <strong>510,848 分</strong>通关。</p>
-      </div>
-      <figure class="alpha-figure" data-alpha="balatro"></figure>
+
+  <main class="show" id="project" data-game="balatro">
+    <div class="deck">
+      <section class="slide" id="title" aria-label="AlphaBalatro">
+        <div class="page stage-set title-table">
+          <h1 lang="en">
+            <span class="sr-only">AlphaBalatro</span>
+            <svg class="logo logo-balatro" viewBox="62 4 436 186" aria-hidden="true" focusable="false">
+              <text class="small" x="287" y="42">ALPHA</text>
+              <path class="suit-a" transform="translate(168 31) scale(1.7)" d="M0-5.500C7 0 5 3.600 2.400 3.600 1.200 3.600.4 2.800 0 2 .2 3.600.8 5 1.800 5.800H-1.800C-.8 5-.2 3.600 0 2-.4 2.800-1.200 3.600-2.400 3.600-5 3.600-7 0 0-5.500Z"/>
+              <path class="suit-b" transform="translate(392 31) scale(1.7)" d="M0 5C-7 0-5-5-2.200-5-.8-5 0-3.600 0-3 0-3.600.8-5 2.200-5 5-5 7 0 0 5Z"/>
+              <g transform="rotate(-15 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">B</text></g>
+              <g transform="rotate(-10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+              <g transform="rotate(-5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">L</text></g>
+              <g><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">A</text></g>
+              <g transform="rotate(5 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter ink" x="280" y="132">T</text></g>
+              <g transform="rotate(10 280 760)"><rect class="face" x="247" y="62" width="66" height="94" rx="9"/><text class="letter red" x="280" y="132">R</text></g>
+              <g transform="rotate(15 280 760)"><circle class="gold" cx="282" cy="109" r="29"/><circle class="teeth" cx="282" cy="109" r="37" stroke-dasharray="14.530"/><circle class="rim" cx="282" cy="109" r="42"/><circle class="rim" cx="282" cy="109" r="16"/></g>
+            </svg>
+          </h1>
+          <div class="art" data-art="fan"><img class="still-art" src="../../assets/cards.svg" width="520" height="330" alt="五张牌展开成扇形，黑桃与红桃相间，下方有三枚金色筹码。"></div>
+          <div class="copy">
+            <p class="lead">两种花色，八张手牌，再来一手。</p>
+            <p class="small">杜政彤的《小丑牌》独立研究项目</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="checkered" aria-labelledby="checkered-title">
+        <div class="page">
+          <div class="copy">
+            <p class="kicker">方格牌组，金注</p>
+            <h2 id="checkered-title">只有黑桃和红桃</h2>
+            <p>两种花色各 26 张，同花常常就在手边。金注是最高难度。翻到下一页，能不能通关，就看五张黑桃了。</p>
+          </div>
+          <div class="art" data-art="board" role="img" aria-label="金色筹码里有一块 52 格的棋盘，格子依次变成 26 个黑桃和 26 个红桃。"></div>
+        </div>
+      </section>
+
+      <section class="slide" id="last-hand" aria-labelledby="hand-title">
+        <div class="page stage-set">
+          <div class="copy">
+            <h2 id="hand-title">还差 28,936 分</h2>
+            <p>手里有八张牌，小模型打出五张黑桃，分别是 Q、Q、10、6 和 2。这手同花拿到 139,784 分，最终以 <strong>510,848 分</strong>通关。</p>
+            <button class="act" type="button">打出这手牌</button>
+            <p class="small">原版游戏中的一局，第 273 步。出牌前有 371,064 分，通关需要 400,000 分。</p>
+          </div>
+          <div class="art" data-art="hand" role="img" aria-label="五张黑桃 Q、Q、10、6、2 散开，聚成数字 510,848。"></div>
+        </div>
+      </section>
+
+      <section class="slide" id="one-win" aria-labelledby="win-title">
+        <div class="page flip">
+          <div class="copy">
+            <h2 id="win-title">1,024 局，赢一局</h2>
+            <strong class="win-rate">0.10%</strong>
+            <p>我训练了两个模型。它们在同一批 1,024 个模拟开局中各通关 1 局，获胜的开局不同。图中每枚筹码有 1,024 个光点，金色的那个就是通关的一局。</p>
+            <p>约 6 亿参数的模型有 8 局到达第 8 底注，约 214 万参数的模型有 5 局。两个模型后来都在原版游戏中重打了获胜的开局，再次通关。重打不重复计数。</p>
+            <p class="small">方格牌组，金注，没有使用搜索。击败第 8 底注的首领才算通关。每个模型通关率的 Wilson 95% 置信区间为 0.02% 至 0.55%。<time datetime="2026-12-27">2026 年 12 月 27 日</time></p>
+          </div>
+          <div class="art" data-art="chips" role="img" aria-label="两枚筹码，各代表一个模型。每枚由 1,024 个光点组成，其中一个是金色。"></div>
+        </div>
+      </section>
+
+      <section class="slide" id="shuffle" aria-labelledby="shuffle-title">
+        <div class="page stage-set finale">
+          <div class="copy">
+            <h2 id="shuffle-title">洗牌，再来</h2>
+            <ul class="boards">
+              <li><a href="https://balatrobench.com/">BalatroBench 模型榜<span class="out" aria-hidden="true">↗</span></a>
+                <small>看看不同语言模型平均能打到第几回合，以及用工具执行动作的成功率。</small></li>
+              <li><a href="https://balatrobench.com/community.html">BalatroBench 社区策略榜<span class="out" aria-hidden="true">↗</span></a>
+                <small>同一个语言模型试玩社区提交的策略，用红色牌组挑战白注，5 个固定开局各玩 3 次。</small></li>
+            </ul>
+            <p class="small">两张榜单都按平均到达回合排名，AlphaBalatro 统计金注下的整局通关。这是个人独立研究项目，与游戏官方无关，未向榜单提交成绩。</p>
+            <p class="onward"><a href="../alphaspire/" lang="en">AlphaSpire →</a><a href="../">杜政彤 · 个人主页</a></p>
+          </div>
+          <div class="art" data-art="shuffle" role="img" aria-label="一副牌沿着 8 字形循环洗牌。"></div>
+        </div>
+      </section>
     </div>
-    <section class="results trained" aria-labelledby="model-title">
-      <div>
-        <h2 id="model-title">整局通关率</h2>
-        <strong class="win-rate">0.10%</strong>
-        <p class="context">每个模型 1 / 1,024 局 · 方格牌组金注模拟<br><time datetime="2026-12-27">2026 年 12 月 27 日</time></p>
-      </div>
-      <div>
-        <table>
-          <caption class="sr-only">两个示范学习模型在同一批 1,024 个模拟开局中的表现</caption>
-          <thead><tr><th scope="col">模型参数量</th><th scope="col">到达第 8 底注</th><th scope="col">通关</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">约 6 亿</th><td>8 局</td><td>1 局</td></tr>
-            <tr><th scope="row">约 214 万</th><td>5 局</td><td>1 局</td></tr>
-          </tbody>
-        </table>
-        <p>我用多种规则打法的完整对局训练了两个模型。评测时，它们独立决策，全程没有使用搜索。它们在同一批 1,024 个新开局中各通关 1 局，获胜的开局不同。只有击败第 8 底注的首领才算通关。</p>
-        <p class="context">每个模型只有一次成功记录，通关率的 Wilson 95% 置信区间为 0.02% 至 0.55%。</p>
-      </div>
-    </section>
-    <section class="results" aria-labelledby="results-title">
-      <div>
-        <h2 id="results-title">回到原版游戏</h2>
-        <p class="context">两个模型各自重打模拟中获胜的开局。复现用来检查模型能否在原版通关，统计时每个开局只算一次。</p>
-      </div>
-      <div>
-        <p>两个模型都重新做出了自己的选择。大模型用 236 步拿到 <strong>555,196 分</strong>，小模型用 273 步拿到 <strong>510,848 分</strong>。游戏确认两局都已通关。</p>
-        <p>另一次测试用规则策略挑战原版游戏的 128 个随机开局。6 局到达第 8 底注，1 局通关，通关率为 0.78%。</p>
-      </div>
-    </section>
-    <section class="results boards" aria-labelledby="boards-title">
-      <div>
-        <h2 id="boards-title">外部排行榜</h2>
-        <p class="context">这两张榜单按平均到达回合排名。AlphaBalatro 在金注下统计整局通关率，未向榜单提交成绩。</p>
-      </div>
-      <div>
-        <p class="context"><a href="https://balatrobench.com/">BalatroBench 模型榜<span class="out" aria-hidden="true">↗</span></a><br>查看不同语言模型平均能打到第几回合，以及调用工具执行动作的成功率。</p>
-        <p class="context"><a href="https://balatrobench.com/community.html">BalatroBench 社区策略榜<span class="out" aria-hidden="true">↗</span></a><br>用同一个语言模型测试社区提交的策略。每种策略用红色牌组挑战白注，5 个固定开局各玩 3 次。</p>
-      </div>
-    </section>
   </main>
-  <footer class="wrap">
-    <a href="../">杜政彤 · 个人主页</a>
-    <small>个人研究项目，与游戏官方无关</small>
-    <a href="../alphaspire/" lang="en">AlphaSpire <span aria-hidden="true">→</span></a>
-  </footer>
+
+  <nav class="pager" aria-label="翻页">
+    <button class="prev" type="button" aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+    <ol class="stops"></ol>
+    <span class="count" aria-hidden="true">1 / 5</span>
+    <button class="next" type="button" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <span class="sr-only" role="status"></span>
+  </nav>
 </body>
 </html>

@@ -21,7 +21,7 @@ One WebGL canvas (`docs/assets/field.js`, no dependencies) covers the page. Its 
 | Formalization | ∀n ∃p, n < p. The inequality comes apart when the quantifiers are swapped. |
 | Scientific computing | r^(2/3) sin(2θ/3) on an L-shaped domain, interpolated on a uniform mesh and on a mesh graded toward the corner with exponent 2.1. Linear elements need an exponent above 3/2 for the full rate in the energy norm. |
 | Publications | No particles. C moves back and forth. A circle of violet light follows the pointer over IMO 2008 Problem 6 and reveals the auxiliary construction inside it (`site.js`). |
-| Game AI | The particle canvas rests while two interactive SVG figures explain a tree search decision and a scoring hand. |
+| Game AI | The page canvas rests. Two canvases of their own draw a spire and a fan of cards (`game-field.js`). |
 | Education | Two strands beside the timeline. |
 
 To add a figure, write a function in `field.js` that fills positions, tones, opacities and sizes, then name it in the `data-figure` attribute of a stage. The pause button in the header freezes the particles, and reduced motion starts the page paused. Without JavaScript or WebGL the text and links remain. `docs/assets/motion.js` handles the theme and playback controls on every page, plus the name and benchmark dots on the homepage.
@@ -46,12 +46,16 @@ Run `node --test tests/geometry.test.cjs` to check the tangencies, both incircle
 
 [Game AI](https://zhengtongdu.com/#projects) opens in English. [游戏 AI](https://zhengtongdu.com/zh/#projects) and both Chinese project pages live under `/zh/`. The language switch keeps readers in the same project.
 
-- [AlphaSpire](https://zhengtongdu.com/alphaspire/) · [中文](https://zhengtongdu.com/zh/alphaspire/) reports the student model’s full-run win rate. The tree search example and the paired beam search study with public weights are separate experiments.
-- [AlphaBalatro](https://zhengtongdu.com/alphabalatro/) · [中文](https://zhengtongdu.com/zh/alphabalatro/) reports wins per model on the same simulated starts. Replaying each winning start in the original game checks reproducibility. Each start counts once per model.
+Each project page is a five-page deck. Swipe, scroll sideways, drag the picture with a mouse, press the left and right arrow keys, or use the buttons below. The address keeps the current page, and so does the language switch. Without JavaScript the pages run from top to bottom.
 
-Results are dated snapshots. Update both homepage entries and both translations of the relevant project page together when a new evaluation finishes. External leaderboards use their own rules. The pages fetch no model files or evaluation data.
+- [AlphaSpire](https://zhengtongdu.com/alphaspire/) · [中文](https://zhengtongdu.com/zh/alphaspire/) shows a spire, a branching map, a shield that turns gold on the last of 21 simulations of one position, a tower with one window for each of 1,024 runs (205 lit), and a campfire. The win rate belongs to the student model. The moment on floor 49 comes from a separate teaching example.
+- [AlphaBalatro](https://zhengtongdu.com/alphabalatro/) · [中文](https://zhengtongdu.com/zh/alphabalatro/) shows a fan of cards, a checkered board with 26 spades and 26 hearts, a hand that turns into its final score, two chips with 1,024 points each (one gold per model), and a shuffle. Replaying each winning start in the original game checks reproducibility. Each start counts once per model.
 
-The interactive figures share `docs/assets/alpha-motion.js` and `alpha-motion.css`. Use the step buttons to inspect the search or select cards to try the final hand. With reduced motion the figures open on the outcome and step instantly. The two link previews in `preview/games.html` use the same figures.
+Results are dated snapshots. Update both homepage entries and both translations of the relevant project page together when a new evaluation finishes. The counts drawn by `windows` and `chips` in `game-field.js` must match the text. External leaderboards use their own rules. The pages fetch no model files or evaluation data.
+
+`docs/assets/game-field.js` draws the particles and `docs/assets/deck.js` handles paging. To add a picture, write a function that fills positions, tones, opacities and sizes, add it to `makers`, then name it in a `data-art` attribute. Swiping moves the same particles from one picture to the next. The script uses WebGL and falls back to a 2D canvas with fewer particles. Drawing stops when the canvas is off screen or the tab is hidden. With reduced motion, or on any page reached while paused, each picture shows its finished frame. A scene with a timeline sets that frame in `settle()`. `spire.svg` and `cards.svg` stand in when scripts are off. The logos and pictures are original drawings. Colors for both themes are at the top of `docs/assets/projects.css`.
+
+The link previews are the elements `#alphaspire` and `#alphabalatro` in `preview/games.html`, 1200 × 630 pixels each. Serve the repository root to open that file, then save the screenshots as `docs/assets/alphaspire.png` and `docs/assets/alphabalatro.png`.
 
 To test the local preview with Playwright for Python and Chromium installed, run `python tests/projects.py`. Use `--browser webkit`, `--browser firefox` or `--browser chrome --no-webgl` to check other configurations. Pass `--base https://zhengtongdu.com/` to test the published site.
 

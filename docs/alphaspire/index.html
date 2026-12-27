@@ -2,12 +2,12 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="AlphaSpire’s student model won 205 of 1,024 held-out runs as the Fool at Ascension 10. Explore a tree search example and a separate beam search experiment.">
+  <meta name="description" content="A tower, a map full of forks and 205 climbs to the top. AlphaSpire is Zhengtong Du’s independent Slay the Spire 2 project.">
   <meta name="author" content="Zhengtong Du">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>AlphaSpire · Search in Slay the Spire 2 · Zhengtong Du</title>
+  <title>AlphaSpire · Slay the Spire 2 · Zhengtong Du</title>
   <script>
     document.documentElement.classList.add("js");
     try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; }
@@ -21,20 +21,21 @@
   <link rel="alternate" hreflang="x-default" href="https://zhengtongdu.com/alphaspire/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="AlphaSpire · Zhengtong Du">
-  <meta property="og:description" content="Three moves, twenty simulations, no wins. Which move should the search try next?">
+  <meta property="og:description" content="Pick a path. Keep climbing.">
   <meta property="og:url" content="https://zhengtongdu.com/alphaspire/">
-  <meta property="og:image" content="https://zhengtongdu.com/assets/alphaspire.png">
+  <meta property="og:image" content="https://zhengtongdu.com/assets/alphaspire.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AlphaSpire distributing simulations across three possible moves.">
+  <meta property="og:image:alt" content="The AlphaSpire logo beside a tower made of light, with embers spiraling to the top.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=12">
-  <link rel="stylesheet" href="../assets/projects.css?v=1">
-  <link rel="stylesheet" href="../assets/alpha-motion.css?v=1">
+  <link rel="stylesheet" href="../assets/projects.css?v=3">
   <script src="../assets/motion.js?v=4" defer></script>
-  <script src="../assets/alpha-motion.js?v=2" defer></script>
+  <script src="../assets/deck.js?v=2" defer></script>
+  <script src="../assets/game-field.js?v=2" defer></script>
 </head>
-<body class="project-page">
+<body class="project-page spire">
   <a class="skip" href="#project">Skip to content</a>
   <header class="mast"><div class="wrap">
     <a class="mark" href="../" aria-label="Zhengtong Du, home">
@@ -51,66 +52,92 @@
       </button>
     </div>
   </div></header>
-  <main class="wrap" id="project">
-    <div class="project-intro">
-      <div>
-        <div class="project-label">Slay the Spire 2 · Monte Carlo tree search</div>
-        <h1>AlphaSpire</h1>
-        <h2 class="question">Why play Defend on the 21st try?</h2>
-        <p>I use <i>Slay the Spire 2</i> to study how an agent chooses a card. On the second turn of floor 49, it has 19 HP and two energy left. It has tried moves A and B seven times each and C six times. All twenty simulations ended in a loss.</p>
-        <p>With the same average reward for each move, the UCT search rule favors the least explored one. Simulation 21 starts with C, playing Defend, and ends in a win. All three moves now have seven visits. C has its first win.</p>
-      </div>
-      <figure class="alpha-figure" data-alpha="spire"></figure>
-    </div>
-    <section class="results trained" aria-labelledby="student-title">
-      <div>
-        <h2 id="student-title">Student model win rate</h2>
-        <strong class="win-rate">20.02%</strong>
-        <p class="context">205 of 1,024 runs · Fool A10<br><time datetime="2026-12-27">December 27, 2026</time></p>
-      </div>
-      <div>
-        <p>I trained a 2.41M-parameter student on demonstrations from <a href="https://github.com/YuuLuo/spirenet/releases/tag/v2.2">SpireNet</a>. It scores the type of action, the item to use and the target, then picks the complete move with the highest combined score.</p>
-        <p>In standard solo play on v0.114.0, the student played 1,024 seeds held out from training and model selection. It had one try per seed, with no teacher assistance, search or reloads. It beat the first boss in 738 runs and <strong>won 205 full runs</strong>.</p>
-        <p class="context">The 95% Wilson interval for the win rate is 17.68% to 22.58%. The tree search illustration above comes from a separate teaching example.</p>
-      </div>
-    </section>
-    <section class="results" aria-labelledby="results-title">
-      <div>
-        <h2 id="results-title">Does looking ahead win more runs?</h2>
-        <p class="context">A separate experiment tested within-turn beam search in v0.114.0, playing the Fool solo at Ascension 10. Both policies used the public <a href="https://github.com/YuuLuo/spirenet/releases/tag/v2.2">SpireNet v2.2</a> Fool EMA weights and played a second set of 1,024 seeds once each.</p>
-      </div>
-      <div>
-        <table>
-          <caption class="sr-only">Outcomes across 1,024 paired runs</caption>
-          <thead><tr><th scope="col">Policy</th><th scope="col">Wins</th><th scope="col">Win rate</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Model’s first choice</th><td>883</td><td>86.23%</td></tr>
-            <tr><th scope="row">With beam search (AC1)</th><td>917</td><td>89.55%</td></tr>
-          </tbody>
-        </table>
-        <p>In selected elite and boss fights, AC1 uses beam search from <a href="https://github.com/Tianchen-tech/SpireNetFool">SpireNetFool</a> to compare sequences of cards. AC1 alone won on 59 seeds, and the model alone won on 25. That gives AC1 <strong>34 additional wins</strong>, a gain of 3.32 percentage points.</p>
-        <p class="context">The 95% confidence interval for the difference was 1.56 to 5.08 percentage points, using a paired bootstrap over seeds. These figures apply to this character, difficulty and game version.</p>
-        <div class="access">
-          <a class="project-link" href="https://alphaspire.zhengtongdu.com/" aria-describedby="restricted">Open the AlphaSpire lessons<span aria-hidden="true">↗</span></a>
-          <small id="restricted">Authorization required</small>
+
+  <main class="show" id="project" data-game="spire">
+    <div class="deck">
+      <section class="slide" id="title" aria-label="AlphaSpire">
+        <div class="page">
+          <div class="copy">
+            <h1>
+              <span class="sr-only">AlphaSpire</span>
+              <svg class="logo logo-spire" viewBox="0 0 426 246" aria-hidden="true" focusable="false">
+                <path class="big" d="M71 140H29L11 164 62 206 44 231H1M102 240V140H146L163 163.500 146 187H102M270 240V140H314L331 163.500 314 187H270M294 187 330 240M424 140H368V231H424M368 185H412"/>
+                <path class="small" d="M2 108 16 73 30 108M8 97H24M42 71V105H60M73 108V74H88L95 83.500 88 93H73M108 71V108M130 71V108M108 90H130M141 108 155 73 169 108M147 97H163"/>
+                <path class="stairs" d="M424 108H388V96H352V84H316V72H280V60H250"/>
+                <path class="keep" fill-rule="evenodd" d="M196 240 203 112H195L200 96 216 28 232 96 237 112H229L236 240ZM216 126 211 136 216 146 221 136ZM216 162 211 172 216 182 221 172ZM209 240H223V216L216 206 209 216Z"/>
+                <path class="flame" d="M216 0C223 10 226 16 216 28 206 16 209 10 216 0Z"/>
+              </svg>
+            </h1>
+            <p class="lead">Pick a path. Keep climbing.</p>
+            <p class="small">An independent <i>Slay the Spire 2</i> project by Zhengtong Du</p>
+          </div>
+          <div class="art" data-art="tower"><img class="still-art" src="../assets/spire.svg" width="400" height="480" alt="A tower of light. Embers spiral up its stairs toward a flame at the top."></div>
         </div>
-      </div>
-    </section>
-    <section class="results boards" aria-labelledby="boards-title">
-      <div>
-        <h2 id="boards-title">External leaderboards</h2>
-        <p class="context">These boards use different characters, game versions and scoring rules. AlphaSpire’s results come from independent tests and have not been submitted to either board.</p>
-      </div>
-      <div>
-        <p class="context"><a href="https://epoch.ai/benchmarks/spireclimb?tab=leaderboard&amp;view=graph">Epoch AI · SpireClimb model leaderboard<span class="out" aria-hidden="true">↗</span></a><br>The score weights both games equally. The sequel uses v0.107.1 with 15 runs for each of five characters. The Fool is outside that set.</p>
-        <p class="context"><a href="https://sts2.fun/#leaderboard">STS2 community leaderboard<span class="out" aria-hidden="true">↗</span></a><br>Player uploads show win rates, fastest wins and longest streaks. Select A10+ for higher ascensions.</p>
-      </div>
-    </section>
+      </section>
+
+      <section class="slide" id="paths" aria-labelledby="paths-title">
+        <div class="page flip">
+          <div class="copy">
+            <h2 id="paths-title">Every road leads up</h2>
+            <p>Monsters, campfires, shops, and a boss waiting at the end. Each run draws a new map. Once you leave a room, there is no going back.</p>
+            <button class="act" type="button">Try another path</button>
+          </div>
+          <div class="art" data-art="paths" role="img" aria-label="A map of branching routes. One route lights up from the bottom to a starburst at the top."></div>
+        </div>
+      </section>
+
+      <section class="slide" id="floor-49" aria-labelledby="floor-title">
+        <div class="page">
+          <div class="copy">
+            <p class="kicker">Floor 49, turn 2</p>
+            <h2 id="floor-title">19 HP left</h2>
+            <p>Two energy to spend. This same moment was simulated twenty-one times. The first twenty ended in defeat. The last one opened with Defend and ended in a win.</p>
+            <p class="small">A moment from a separate teaching example</p>
+          </div>
+          <div class="art" data-art="shield" role="img" aria-label="A shield scatters twenty times, then turns gold. Below it, 21 beads count the simulations."></div>
+        </div>
+      </section>
+
+      <section class="slide" id="summit" aria-labelledby="summit-title">
+        <div class="page flip">
+          <div class="copy">
+            <h2 id="summit-title">205 climbs to the top</h2>
+            <strong class="win-rate">20.02%</strong>
+            <p>205 wins in 1,024 runs as the Fool at Ascension 10. Every window on this tower is one run. The lit ones made it.</p>
+            <p>My student model played each start once, with no search, help or reloads. It had never seen these starts before. 738 runs beat the first boss.</p>
+            <p class="small">Standard solo play, v0.114.0. The 95% Wilson interval is 17.68% to 22.58%. The model learned from <a href="https://github.com/YuuLuo/spirenet/releases/tag/v2.2">SpireNet</a> demonstrations. <time datetime="2026-12-27">December 27, 2026</time></p>
+          </div>
+          <div class="art" data-art="windows" role="img" aria-label="A tower with 1,024 windows. 205 of them are lit."></div>
+        </div>
+      </section>
+
+      <section class="slide" id="campfire" aria-labelledby="campfire-title">
+        <div class="page">
+          <div class="copy">
+            <h2 id="campfire-title">Rest by the fire</h2>
+            <p>Other climbers keep their records here.</p>
+            <ul class="boards">
+              <li><a href="https://epoch.ai/benchmarks/spireclimb?tab=leaderboard&amp;view=graph">Epoch AI · SpireClimb<span class="out" aria-hidden="true">↗</span></a>
+                <small>Language models play both games, weighted equally. The sequel uses v0.107.1, with 15 runs for each of five characters. The Fool is not among them.</small></li>
+              <li><a href="https://sts2.fun/#leaderboard">STS2 community leaderboard<span class="out" aria-hidden="true">↗</span></a>
+                <small>Win rates, fastest wins and longest streaks from player uploads. Choose A10+ for higher ascensions.</small></li>
+            </ul>
+            <p class="small">AlphaSpire is an independent, unofficial project. Its results come from my own tests and have not been submitted to either board.</p>
+            <p class="access"><a href="https://alphaspire.zhengtongdu.com/">AlphaSpire lessons<span class="out" aria-hidden="true">↗</span></a> <small>Authorization required</small></p>
+            <p class="onward"><a href="../alphabalatro/">AlphaBalatro →</a><a href="../">Zhengtong Du · Home</a></p>
+          </div>
+          <div class="art" data-art="camp" role="img" aria-label="A campfire with crossed logs, a ring of stones and rising sparks."></div>
+        </div>
+      </section>
+    </div>
   </main>
-  <footer class="wrap">
-    <a href="../">Zhengtong Du · Home</a>
-    <small>Independent, unofficial research project</small>
-    <a href="../alphabalatro/">AlphaBalatro <span aria-hidden="true">→</span></a>
-  </footer>
+
+  <nav class="pager" aria-label="Pages">
+    <button class="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+    <ol class="stops"></ol>
+    <span class="count" aria-hidden="true">1 / 5</span>
+    <button class="next" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <span class="sr-only" role="status"></span>
+  </nav>
 </body>
 </html>
