@@ -98,11 +98,14 @@ def check_playback(browser, base):
 
     def open_section(path):
         page.goto(urljoin(base, path))
+        page.evaluate("document.fonts.ready")
         page.wait_for_function("""() => {
             const target = document.querySelector(location.hash);
             const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
-            return Math.abs(target.getBoundingClientRect().top - margin) < 2;
+            return Math.abs(target.getBoundingClientRect().top - margin) < 1;
         }""")
+        # 连续测试两个锚点前，等待上一段滚动的最后一帧。
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
 
     for prefix, paused, running in [("", "Play", "Pause"), ("zh/", "播放", "暂停")]:
         open_section(prefix + "#projects")
@@ -124,6 +127,9 @@ def check_playback(browser, base):
         expect(active).to_be_in_viewport()
         expect(active).to_have_attribute("title", "暂停")
         expect(other).to_have_attribute("title", "播放")
+    open_section("#example")
+    expect(page.locator("#example .playbar")).to_be_in_viewport(ratio=1)
+    assert page.locator("#example .playbar").bounding_box()["y"] >= page.locator(".mast").bounding_box()["height"]
     page.close()
     assert not errors, errors
     print("OK", base, "automatic playback and switching", flush=True)

@@ -429,7 +429,8 @@ h1 .alias:lang(en) { letter-spacing: -.01em; }
   html:not(.still) .score:not(.seen) .on { scale: 0; }
   .dots .on { transition: scale .4s var(--d) cubic-bezier(.3,1.7,.5,1); }
   @supports (animation-timeline: view()) {
-    html:not(.still) :is(.words, .studies li) { animation: enter linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    /* 浏览器根据元素当前的位置跳转，含目标的正文应保持原位。 */
+    html:not(.still) :is(.words:not(:has(:target)), .studies li) { animation: enter linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
     .mast::after {
       content: "";
       position: absolute;
