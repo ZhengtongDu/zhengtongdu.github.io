@@ -10,7 +10,7 @@
   const spaces = stages.map(stage => stage.querySelector(".space") || stage);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
-  if (!gl) { root.classList.remove("js"); return; }
+  if (!gl) { root.classList.add("no-field"); return; }
 
   const compact = Math.min(innerWidth, screen.width) < 700 || (navigator.hardwareConcurrency || 4) <= 2;
   const N = compact ? 8000 : 15000;
@@ -346,7 +346,7 @@
 
   const makers = { hopf, ulam, quantifiers, corner, none, strands };
   const views = stages.map(() => ({ pan: 0, tilt: 0 }));
-  let paused = reduced.matches;
+  let paused = root.classList.contains("still");
   let frame = 0;
   const running = () => !paused;
   const figures = stages.map(stage => makers[stage.dataset.figure](stage));
@@ -417,7 +417,7 @@
     gl.enable(gl.BLEND);
     return true;
   }
-  if (!setup()) { root.classList.remove("js"); return; }
+  if (!setup()) { root.classList.add("no-field"); return; }
 
   const data = [new Float32Array(N * STRIDE), new Float32Array(N * STRIDE)];
   let width = 0, height = 0, dpr = 1, quality = 2;
@@ -475,6 +475,13 @@
     const shown = paused ? Math.round(position) : position;
     const k = Math.min(stages.length - 1, Math.floor(shown)), blend = shown - k;
     const count = blend > 0 ? 2 : 1;
+    // 整个视口处于无粒子区域时，等待滚动或尺寸变化再绘制。
+    if (position === goal && stages[k].dataset.figure === "none" &&
+        (count === 1 || stages[k + 1].dataset.figure === "none")) {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      previous = 0;
+      return;
+    }
     for (let j = 0; j < count; j++) {
       figures[k + j].fill(data[j], time, dt, box(k + j), views[k + j]);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers[j]);
@@ -529,16 +536,11 @@
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) surface.addEventListener(type, end);
   });
 
-  const motion = document.querySelector(".motion");
-  function setPaused(value) {
-    paused = value;
+  addEventListener("motionchange", () => {
+    paused = root.classList.contains("still");
     previous = 0;
-    motion.setAttribute("aria-pressed", String(paused));
-    root.classList.toggle("still", paused);
     invalidate();
-  }
-  motion.addEventListener("click", () => setPaused(!paused));
-  reduced.addEventListener("change", e => setPaused(e.matches));
+  });
   addEventListener("themechange", paint);
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(frame); frame = -1; });
   canvas.addEventListener("webglcontextrestored", () => { frame = 0; setup(); resize(); paint(); });
@@ -546,5 +548,4 @@
   new ResizeObserver(invalidate).observe(document.body);
   resize();
   paint();
-  setPaused(paused);
 })();

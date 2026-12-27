@@ -25,16 +25,19 @@
   <meta property="og:image" content="https://zhengtongdu.com/assets/zhengtong-du.png?v=hopf-dark">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="浙江大学杜政彤的学术主页，右侧是青绿与铜色的洛伦兹吸引子轨迹。">
+  <meta property="og:image:alt" content="浙江大学杜政彤的学术主页，右侧是霍普夫纤维化的圆环。">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=10">
+  <link rel="stylesheet" href="../assets/site.css?v=11">
   <link rel="stylesheet" href="../assets/proof.css?v=5">
+  <link rel="stylesheet" href="../assets/projects.css?v=1">
+  <link rel="stylesheet" href="../assets/alpha-motion.css?v=1">
   <script src="../assets/geometry.js" defer></script>
-  <script src="../assets/site.js?v=7" defer></script>
-  <script src="../assets/motion.js?v=3" defer></script>
-  <script src="../assets/field.js?v=5" defer></script>
+  <script src="../assets/site.js?v=8" defer></script>
+  <script src="../assets/motion.js?v=4" defer></script>
+  <script src="../assets/field.js?v=6" defer></script>
+  <script src="../assets/alpha-motion.js?v=1" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -63,9 +66,10 @@
     <nav aria-label="主导航">
       <a href="#research">研究方向</a>
       <a href="#publications">论文</a>
+      <a href="#projects">游戏 AI</a>
       <a href="#education">教育经历</a>
     </nav>
-    <a class="language" lang="en" hreflang="en" href="../index.html">English</a>
+    <a class="language" lang="en" hreflang="en" href="../">English</a>
     <div class="switches">
       <button class="motion" type="button" aria-pressed="false" aria-label="暂停动效" title="暂停动效">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="play-icon" d="M8 5l11 7-11 7z"/></svg>
@@ -238,6 +242,24 @@
           </div>
         </figcaption>
       </figure>
+    </section>
+
+    <section class="games" id="projects" data-scene data-figure="none" aria-labelledby="games-title">
+      <h2 id="games-title">游戏 AI</h2>
+      <div class="project-pair">
+        <article id="alphaspire">
+          <div class="project-label">杀戮尖塔 2 · 愚者 · 进阶 10</div>
+          <h3 lang="en"><a href="alphaspire/">AlphaSpire<span lang="zh-Hans">查看项目 →</span></a></h3>
+          <p class="project-rate"><strong>20.02%</strong><span>学生模型通关率<br>1,024 个独立开局中通关 205 局</span></p>
+          <figure class="alpha-figure" data-alpha="spire" aria-label="独立的树搜索教学示例"></figure>
+        </article>
+        <article id="alphabalatro">
+          <div class="project-label">小丑牌 · 方格牌组 · 金注</div>
+          <h3 lang="en"><a href="alphabalatro/">AlphaBalatro<span lang="zh-Hans">查看项目 →</span></a></h3>
+          <p class="project-rate"><strong>0.10%</strong><span>两个模型各自的通关率<br>1,024 个模拟开局中各通关 1 局</span></p>
+          <figure class="alpha-figure" data-alpha="balatro" aria-label="小模型通关时的最后一手"></figure>
+        </article>
+      </div>
     </section>
 
     <section class="path" data-scene id="education" aria-labelledby="education-title">

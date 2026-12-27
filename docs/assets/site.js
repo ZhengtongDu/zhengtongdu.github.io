@@ -7,7 +7,8 @@
   const toggle = figure.querySelector(".toggle");
   const reset = figure.querySelector(".reset");
   const lang = document.querySelector(".language");
-  const anchors = new Set(["#publications", "#research", "#education", "#construction", "#example", "#profile"]);
+  const anchors = new Set(["#publications", "#research", "#projects", "#alphaspire", "#alphabalatro",
+    "#education", "#construction", "#example", "#profile"]);
   const languageTarget = lang.getAttribute("href");
   const proof = document.querySelector(".proof-note");
   const assets = new URL(".", document.currentScript.src);
@@ -37,6 +38,21 @@
   }
   updateLanguageLink();
   window.addEventListener("hashchange", updateLanguageLink);
+  // 手动滚动到项目板块时，语言链接也指向对应位置。
+  const games = document.getElementById("projects");
+  const balatro = document.getElementById("alphabalatro");
+  lang.addEventListener("click", () => {
+    const middle = innerHeight / 2;
+    const box = games.getBoundingClientRect();
+    if (box.top <= middle && box.bottom > middle) {
+      const second = balatro.getBoundingClientRect();
+      const stacked = second.top > document.getElementById("alphaspire").getBoundingClientRect().top + 1;
+      const target = stacked && second.top <= middle ? "#alphabalatro" : "#projects";
+      lang.setAttribute("href", languageTarget + target);
+    } else {
+      updateLanguageLink();
+    }
+  });
 
   const angle = -28 * Math.PI / 180;
   const cs = Math.cos(angle);

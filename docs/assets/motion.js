@@ -1,9 +1,20 @@
 "use strict";
 
-// Theme switch, the letters of the name, the benchmark dots and the current nav link.
+// 主页和项目页共用主题与播放控制。
 (() => {
   const root = document.documentElement;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = document.querySelector(".motion");
+  const zh = root.lang.startsWith("zh");
+  function setPaused(paused) {
+    root.classList.toggle("still", paused);
+    motion.setAttribute("aria-pressed", String(paused));
+    motion.title = paused ? (zh ? "播放动效" : "Play motion") : (zh ? "暂停动效" : "Pause motion");
+    dispatchEvent(new Event("motionchange"));
+  }
+  motion.addEventListener("click", () => setPaused(!root.classList.contains("still")));
+  calm.addEventListener("change", e => setPaused(e.matches));
+  setPaused(calm.matches);
 
   const theme = document.querySelector(".theme");
   theme.addEventListener("click", () => {
@@ -23,8 +34,9 @@
     }).catch(() => {});
   });
 
-  // Split the name into letters for the entrance animation.
+  // 以下交互仅用于主页。
   const name = document.querySelector("h1 .name");
+  if (!name) return;
   const text = name.textContent;
   name.setAttribute("aria-hidden", "true");
   const label = document.createElement("span");

@@ -21,9 +21,10 @@ One WebGL canvas (`docs/assets/field.js`, no dependencies) covers the page. Its 
 | Formalization | ∀n ∃p, n < p. The inequality comes apart when the quantifiers are swapped. |
 | Scientific computing | r^(2/3) sin(2θ/3) on an L-shaped domain, interpolated on a uniform mesh and on a mesh graded toward the corner with exponent 2.1. Linear elements need an exponent above 3/2 for the full rate in the energy norm. |
 | Publications | No particles. C moves back and forth. A circle of violet light follows the pointer over IMO 2008 Problem 6 and reveals the auxiliary construction inside it (`site.js`). |
+| Game AI | The particle canvas rests while two interactive SVG figures explain a tree search decision and a scoring hand. |
 | Education | Two strands beside the timeline. |
 
-To add a figure, write a function in `field.js` that fills positions, tones, opacities and sizes, then name it in the `data-figure` attribute of a stage. The pause button in the header freezes the particles, and reduced motion starts the page paused. Without JavaScript or WebGL the text and links remain. `docs/assets/motion.js` handles the theme switch, the name and the benchmark dots.
+To add a figure, write a function in `field.js` that fills positions, tones, opacities and sizes, then name it in the `data-figure` attribute of a stage. The pause button in the header freezes the particles, and reduced motion starts the page paused. Without JavaScript or WebGL the text and links remain. `docs/assets/motion.js` handles the theme and playback controls on every page, plus the name and benchmark dots on the homepage.
 
 The page opens in the dark theme. The switch in the header selects the light one and the browser remembers it. `docs/assets/hopf.svg` is the still image for the link preview and for readers without JavaScript.
 
@@ -40,6 +41,19 @@ The example loads when expanded under “Formalization and theorem retrieval” 
 The interactive figure follows the formal construction in [Appendix A of GenesisGeo](https://arxiv.org/pdf/2509.21896v2#page=18). Point C moves on its own. It waits while you drag it or use the slider. Move the pointer over the figure to light up part of the auxiliary construction, or select **Auxiliary points** to see all of it, including the circle through O, W and C.
 
 Run `node --test tests/geometry.test.cjs` to check the tangencies, both incircles, the common external tangents and the auxiliary points over the range of the figure.
+
+## Game AI
+
+[Game AI](https://zhengtongdu.com/#projects) opens in English. [游戏 AI](https://zhengtongdu.com/zh/#projects) and both Chinese project pages live under `/zh/`. The language switch keeps readers in the same project.
+
+- [AlphaSpire](https://zhengtongdu.com/alphaspire/) · [中文](https://zhengtongdu.com/zh/alphaspire/) reports the student model’s full-run win rate. The tree search example and the paired beam search study with public weights are separate experiments.
+- [AlphaBalatro](https://zhengtongdu.com/alphabalatro/) · [中文](https://zhengtongdu.com/zh/alphabalatro/) reports wins per model on the same simulated starts. Replaying each winning start in the original game checks reproducibility. Each start counts once per model.
+
+Results are dated snapshots. Update both homepage entries and both translations of the relevant project page together when a new evaluation finishes. External leaderboards use their own rules. The pages fetch no model files or evaluation data.
+
+The interactive figures share `docs/assets/alpha-motion.js` and `alpha-motion.css`. Use the step buttons to inspect the search or select cards to try the final hand. With reduced motion the figures open on the outcome and step instantly. The two link previews in `preview/games.html` use the same figures.
+
+To test the local preview with Playwright for Python and Chromium installed, run `python tests/projects.py`. Use `--browser webkit`, `--browser firefox` or `--browser chrome --no-webgl` to check other configurations. Pass `--base https://zhengtongdu.com/` to test the published site.
 
 ## Typesetting
 

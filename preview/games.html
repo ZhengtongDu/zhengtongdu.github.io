@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="js still">
+<head>
+  <meta charset="utf-8">
+  <title>Game AI · Link previews</title>
+  <link rel="stylesheet" href="../docs/assets/site.css">
+  <link rel="stylesheet" href="../docs/assets/alpha-motion.css">
+  <script src="../docs/assets/alpha-motion.js" defer></script>
+  <style>
+    .card {
+      display: grid;
+      grid-template-columns: 1fr 472px;
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+      width: 1200px;
+      height: 630px;
+      padding: 56px 60px 50px 72px;
+      background: var(--page);
+    }
+    .byline, .subject { display: flex; gap: 20px; align-items: center; font: 500 28px/1.3 var(--sans); }
+    .byline { color: var(--link); }
+    .subject { border-top: 1px solid var(--line); padding-top: 24px; grid-column: 1 / -1; justify-content: space-between; }
+    h2 { font-size: 98px; letter-spacing: -.055em; margin: 0 0 12px; }
+    p { font: 450 31px/1.35 var(--sans); color: var(--sub); max-width: 520px; }
+    .alpha-figure { grid-column: 2; grid-row: 1 / 3; align-self: start; }
+    .alpha-bar, .alpha-say, .alpha-hit { display: none; }
+    .subject span { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card" id="alphaspire">
+      <div class="byline"><img src="../docs/assets/mark.svg" width="48" height="48" alt="">Zhengtong Du · Game AI</div>
+      <div>
+        <h2>AlphaSpire</h2>
+        <p>Three moves, twenty simulations,<br>no wins. What would you try next?</p>
+      </div>
+      <figure class="alpha-figure" data-alpha="spire"></figure>
+      <div class="subject">Slay the Spire 2 <span>Monte Carlo tree search</span></div>
+    </article>
+    <article class="card" id="alphabalatro">
+      <div class="byline"><img src="../docs/assets/mark.svg" width="48" height="48" alt="">Zhengtong Du · Game AI</div>
+      <div>
+        <h2>AlphaBalatro</h2>
+        <p>Eight cards, 28,936 points to go.<br>Which five would you play?</p>
+      </div>
+      <figure class="alpha-figure" data-alpha="balatro"></figure>
+      <div class="subject">Balatro <span>Learning from demonstrations</span></div>
+    </article>
+  </main>
+</body>
+</html>

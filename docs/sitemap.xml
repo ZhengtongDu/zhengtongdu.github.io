@@ -11,4 +11,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://zhengtongdu.com/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.com/zh/"/>
   </url>
+  <url>
+    <loc>https://zhengtongdu.com/alphaspire/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhengtongdu.com/alphaspire/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.com/zh/alphaspire/"/>
+  </url>
+  <url>
+    <loc>https://zhengtongdu.com/zh/alphaspire/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhengtongdu.com/alphaspire/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.com/zh/alphaspire/"/>
+  </url>
+  <url>
+    <loc>https://zhengtongdu.com/alphabalatro/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhengtongdu.com/alphabalatro/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.com/zh/alphabalatro/"/>
+  </url>
+  <url>
+    <loc>https://zhengtongdu.com/zh/alphabalatro/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://zhengtongdu.com/alphabalatro/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://zhengtongdu.com/zh/alphabalatro/"/>
+  </url>
 </urlset>

@@ -70,7 +70,8 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 5rem; background: var(--page); }
+html { --anchor-space: 5rem; background: var(--page); }
+main, main :is([id], a, button, input, summary), footer a { scroll-margin-top: var(--anchor-space); }
 body {
   color: var(--text);
   overflow-x: clip;
@@ -326,9 +327,9 @@ html:lang(zh) .resources a { font-size: 1rem; }
 }
 /* Particle layer and scenes */
 #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-html:not(.js) :is(#field, .stage, .strand, .switches) { display: none; }
+html:not(.js) .switches, html:is(:not(.js), .no-field) :is(#field, .stage, .strand) { display: none; }
 .still-image { width: 100%; height: auto; }
-.js .still-image { display: none; }
+.js:not(.no-field) .still-image { display: none; }
 .mast {
   position: sticky;
   top: 0;
@@ -457,11 +458,10 @@ h1 .alias:lang(en) { letter-spacing: -.01em; }
   .path { grid-template-columns: 4.2rem minmax(0, 1fr); min-height: 0; }
 }
 @media (max-width: 38rem) {
-  .mast > .wrap { gap: .5rem; padding-block: .35rem; }
-  /* The bar has no room for the switches, so they sit in the corner of the screen. */
+  .mast > .wrap { flex: 1; min-width: 0; gap: .5rem; padding-block: .35rem; }
   .mast { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .language { white-space: nowrap; }
-  .switches { position: fixed; right: 14px; bottom: 14px; gap: 0; background: var(--page); border: 1px solid var(--line); border-radius: 24px; padding: 0 4px; }
+  .switches { gap: 0; }
   .switches button { width: 44px; height: 44px; }
   .path { grid-template-columns: 2.6rem minmax(0, 1fr); }
   .word { white-space: normal; }
@@ -472,8 +472,8 @@ h1 .alias:lang(en) { letter-spacing: -.01em; }
   .mast, html:lang(zh) .mast { font-size: .84rem; }
   .mast .language { padding-left: 0; }
 }
-html:not(.js) .scene-row:not(.hero, .pubs) { display: block; min-height: 0; padding-block: 2rem; }
-html:not(.js) .path { display: block; min-height: 0; }
+html:is(:not(.js), .no-field) .scene-row:not(.hero, .pubs) { display: block; min-height: 0; padding-block: 2rem; }
+html:is(:not(.js), .no-field) .path { display: block; min-height: 0; }
 @media (forced-colors: active) {
   .scene polyline, .scene circle { stroke: CanvasText; }
   .scene .point, .scene text { fill: CanvasText; }

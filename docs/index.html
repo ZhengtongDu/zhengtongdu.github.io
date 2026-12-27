@@ -29,12 +29,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/site.css?v=10">
+  <link rel="stylesheet" href="assets/site.css?v=11">
   <link rel="stylesheet" href="assets/proof.css?v=5">
+  <link rel="stylesheet" href="assets/projects.css?v=1">
+  <link rel="stylesheet" href="assets/alpha-motion.css?v=1">
   <script src="assets/geometry.js" defer></script>
-  <script src="assets/site.js?v=7" defer></script>
-  <script src="assets/motion.js?v=3" defer></script>
-  <script src="assets/field.js?v=5" defer></script>
+  <script src="assets/site.js?v=8" defer></script>
+  <script src="assets/motion.js?v=4" defer></script>
+  <script src="assets/field.js?v=6" defer></script>
+  <script src="assets/alpha-motion.js?v=1" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -63,9 +66,10 @@
     <nav aria-label="Main">
       <a href="#research">Research</a>
       <a href="#publications">Publications</a>
+      <a href="#projects">Game AI</a>
       <a href="#education">Education</a>
     </nav>
-    <a class="language" lang="zh-Hans" hreflang="zh-Hans" href="zh/index.html">中文</a>
+    <a class="language" lang="zh-Hans" hreflang="zh-Hans" href="zh/">中文</a>
     <div class="switches">
       <button class="motion" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="play-icon" d="M8 5l11 7-11 7z"/></svg>
@@ -250,6 +254,24 @@
           </div>
         </figcaption>
       </figure>
+    </section>
+
+    <section class="games" id="projects" data-scene data-figure="none" aria-labelledby="games-title">
+      <h2 id="games-title">Game AI</h2>
+      <div class="project-pair">
+        <article id="alphaspire">
+          <div class="project-label">Slay the Spire 2 · Fool · Ascension 10</div>
+          <h3><a href="alphaspire/">AlphaSpire<span>View project →</span></a></h3>
+          <p class="project-rate"><strong>20.02%</strong><span>Student model win rate<br>205 wins in 1,024 held-out runs</span></p>
+          <figure class="alpha-figure" data-alpha="spire" aria-label="A separate tree search example"></figure>
+        </article>
+        <article id="alphabalatro">
+          <div class="project-label">Balatro · Checkered Deck · Gold Stake</div>
+          <h3><a href="alphabalatro/">AlphaBalatro<span>View project →</span></a></h3>
+          <p class="project-rate"><strong>0.10%</strong><span>Win rate per model<br>Both won 1 of 1,024 simulations</span></p>
+          <figure class="alpha-figure" data-alpha="balatro" aria-label="The smaller model’s final hand"></figure>
+        </article>
+      </div>
     </section>
 
     <section class="path" data-scene id="education" aria-labelledby="education-title">
