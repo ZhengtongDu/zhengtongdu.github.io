@@ -89,6 +89,46 @@ def check_site(browser, base, touch, js):
     print("OK", base, "touch" if touch else "desktop", "JS" if js else "HTML", flush=True)
 
 
+def check_playback(browser, base):
+    page = browser.new_page(viewport={"width": 1440, "height": 920}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    spire = page.locator("#alphaspire .alpha-main")
+    balatro = page.locator("#alphabalatro .alpha-main")
+
+    def open_section(path):
+        page.goto(urljoin(base, path))
+        page.wait_for_function("""() => {
+            const target = document.querySelector(location.hash);
+            const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
+            return Math.abs(target.getBoundingClientRect().top - margin) < 2;
+        }""")
+
+    for prefix, paused, running in [("", "Play", "Pause"), ("zh/", "播放", "暂停")]:
+        open_section(prefix + "#projects")
+        expect(spire).to_be_in_viewport(ratio=1)
+        expect(balatro).to_be_in_viewport(ratio=1)
+        expect(spire).to_have_attribute("title", running)
+        expect(balatro).to_have_attribute("title", paused)
+        if prefix:
+            balatro.evaluate("el => el.scrollIntoView({block:'start', behavior:'instant'})")
+            # 关闭 WebGL 的主页更短，滚至页尾时仍能看到图的下方。
+            expect(page.locator("#alphabalatro .alpha-stage")).not_to_be_in_viewport(ratio=.5)
+        balatro.click()
+        expect(page.locator("#alphabalatro .alpha-stage")).to_be_in_viewport(ratio=.95)
+        expect(spire).to_have_attribute("title", paused)
+        expect(balatro).to_have_attribute("title", running)
+    page.set_viewport_size({"width": 390, "height": 844})
+    for project, active, other in [("alphaspire", spire, balatro), ("alphabalatro", balatro, spire)]:
+        open_section("zh/#" + project)
+        expect(active).to_be_in_viewport()
+        expect(active).to_have_attribute("title", "暂停")
+        expect(other).to_have_attribute("title", "播放")
+    page.close()
+    assert not errors, errors
+    print("OK", base, "automatic playback and switching", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://127.0.0.1:8000/")
@@ -103,8 +143,10 @@ def main():
             if args.no_webgl:
                 parser.error("--no-webgl requires Chrome or Chromium")
             browser = getattr(p, args.browser).launch()
+        base = args.base.rstrip("/") + "/"
+        check_playback(browser, base)
         for touch, js in [(False, True), (True, True), (False, False)]:
-            check_site(browser, args.base.rstrip("/") + "/", touch, js)
+            check_site(browser, base, touch, js)
         browser.close()
 
 

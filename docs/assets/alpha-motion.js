@@ -415,6 +415,15 @@
     refreshAll();
   }
 
+  // 先收集同一帧内所有图的可见范围，再按页面顺序选择第一个演示。
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      players.find(p => p.figure === entry.target).setVisibility(entry);
+    }
+    if (!turn || !turn.holds()) pass(turn);
+    else refreshAll();
+  }, { threshold: [0, .35] });
+
   function createPlayer(figure, make) {
     const zh = (figure.closest("[lang]") || root).lang.startsWith("zh");
     for (const old of figure.querySelectorAll(".alpha-fallback")) old.remove();
@@ -428,6 +437,11 @@
     const bar = html(box, "div", "alpha-bar");
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", scene.name);
+    // 键盘或触屏只移到下方按钮时，让读者看到即将播放的画面。
+    bar.addEventListener("click", () => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.bottom < rect.height / 2) figure.scrollIntoView({ block: "center", behavior: "instant" });
+    }, true);
     const main = html(bar, "button", "alpha-main");
     const icon = draw(main, "svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
     const shape = draw(icon, "path", {});
@@ -519,6 +533,11 @@
     }
 
     const player = {
+      figure,
+      setVisibility(entry) {
+        visible = entry.isIntersecting;
+        near = visible && entry.intersectionRatio >= .35;
+      },
       ready: () => near && playing && !document.hidden && !calm(),
       // 用户正在单步播放时，只要还看得见就不让出。
       holds: () => near || (visible && stop !== Infinity),
@@ -582,13 +601,7 @@
     figure.dataset.alphaReady = "";
     players.push(player);
     player.refresh();
-    new IntersectionObserver(entries => {
-      const entry = entries[entries.length - 1];
-      visible = entry.isIntersecting;
-      near = visible && entry.intersectionRatio >= .35;
-      if (!turn || !turn.holds()) pass(turn || players[players.length - 1]);
-      else wake();
-    }, { threshold: [0, .35] }).observe(figure);
+    visibility.observe(figure);
   }
 
   const scenes = { spire, balatro };
@@ -601,7 +614,7 @@
     wasCalm = calm();
     for (const p of players) wasCalm ? p.settle() : p.resume();
     if (wasCalm) return refreshAll();
-    if (!turn || !turn.holds()) return pass(turn || players[players.length - 1]);
+    if (!turn || !turn.holds()) return pass(turn);
     turn.begin();
     refreshAll();
   }
@@ -614,7 +627,7 @@
   }).observe(root, { attributes: true, attributeFilter: ["class"] });
   reduced.addEventListener("change", () => { resumed = false; changed(); });
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !turn) pass(players[players.length - 1]);
+    if (!document.hidden && !turn) pass(turn);
     else refreshAll();
   });
 })();
