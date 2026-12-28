@@ -1,0 +1,140 @@
+import argparse
+from collections import Counter
+from urllib.parse import urljoin, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def review(browser, base, mobile, muted_playback):
+    viewport = {"width": 390, "height": 844} if mobile else {"width": 1440, "height": 900}
+    context = browser.new_context(viewport=viewport, has_touch=mobile, reduced_motion="reduce")
+    page = context.new_page()
+    page.set_default_timeout(12000)
+    page.set_default_navigation_timeout(90000)
+    requests, errors = [], []
+    # 在音源启动前将测试页面的输出接到零增益节点，不更改作品与设备的设置。
+    page.add_init_script("""document.addEventListener('one-take-output', event => {
+        const bus = event.detail;
+        bus.disconnect();
+        const quiet = new GainNode(bus.context, {gain: 0});
+        window.speakerMonitor = bus.context.createAnalyser();
+        bus.connect(quiet).connect(window.speakerMonitor).connect(bus.context.destination);
+    }, {capture:true});""")
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.on("request", lambda req: requests.append(req.url) if req.url.startswith("http") else None)
+    page.on("requestfailed", lambda req: errors.append([req.url, req.failure]))
+    page.on("response", lambda res: errors.append([res.status, res.url]) if res.status >= 400 else None)
+
+    def choose(target):
+        if mobile:
+            target.tap()
+        else:
+            target.click()
+
+    # 从另一种语言的同一节进入，检查返回入口能否保留来访语言。
+    start, dest = ("", "zh/") if mobile else ("zh/", "")
+    section = "#one-take-lab"
+    home = urljoin(base, dest) + section
+    page.goto(urljoin(base, start) + section)
+    expect(page.locator(section)).to_be_in_viewport()
+    choose(page.locator("a.language"))
+    page.wait_for_url(home)
+    expect(page.locator(section)).to_be_in_viewport()
+    assert not any("/one-take-lab/" in urlsplit(url).path for url in requests)
+    link = page.locator(section + " h2 a")
+    expect(link).to_have_text("三路会合" if mobile else "One Take Lab")
+    if mobile:
+        choose(link)
+    else:
+        # 用图上的一点验证点击区域，键盘用户可以直接访问标题链接。
+        drawing = page.locator(section + " svg.take-map")
+        drawing.scroll_into_view_if_needed()
+        box = drawing.bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.wait_for_url(urljoin(base, "one-take-lab/"))
+    page.locator("#notice[hidden], #notice-retry:not([hidden])").first.wait_for(state="attached", timeout=120000)
+    expect(page.locator("#notice")).to_be_hidden()
+
+    sound = page.locator("button.sound")
+    play = page.locator("button.play")
+    cast = page.locator(".cast-items button")
+    expect(sound).to_have_attribute("data-state", "on", timeout=60000)
+    expect(sound).to_have_attribute("data-wanted", "mix")
+    expect(sound).to_have_attribute("data-track", "")
+    expect(cast).to_have_count(4)
+    for item in [play, sound, *cast.all()]:
+        expect(item).to_be_in_viewport(ratio=1)
+    # Chrome 只在浏览器已启用静音输出时播放，其余浏览器全程暂停。
+    if muted_playback:
+        choose(play)
+        expect(sound).to_have_attribute("data-track", "mix")
+        page.wait_for_function("() => Number(document.querySelector('.lane').getAttribute('aria-valuenow')) > 0.3")
+
+    def verify(track):
+        expect(sound).to_have_attribute("data-wanted", track)
+        expect(sound).to_have_attribute("data-track", track if muted_playback else "")
+
+    for index, track in [(1, "A"), (2, "B"), (3, "C"), (0, "mix")]:
+        choose(cast.nth(index))
+        verify(track)
+    page.keyboard.press("t")
+    for index, track in enumerate("ABC"):
+        choose(page.locator(".film:visible .gate").nth(index))
+        verify(track)
+    page.keyboard.press("1")
+    verify("A")
+    if muted_playback:
+        choose(play)
+    expect(sound).to_have_attribute("data-track", "")
+    choose(cast.nth(2))
+    expect(sound).to_have_attribute("data-wanted", "B")
+    if muted_playback:
+        choose(play)
+    verify("B")
+    choose(cast.first)
+    verify("mix")
+    if muted_playback:
+        assert page.evaluate("""() => {
+            const signal = new Float32Array(window.speakerMonitor.fftSize);
+            window.speakerMonitor.getFloatTimeDomainData(signal);
+            return signal.every(v => v === 0);
+        }""")
+        choose(play)
+    else:
+        expect(page.locator(".clock")).to_have_text("00:00.00")
+    assert page.evaluate("document.querySelector('#canvas').getContext('webgl2').getError()") == 0
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+    # 每个模型和片段只下载一次，切换角色时播放位置由同一个音频时钟控制。
+    files = Counter(urlsplit(req).path for req in requests)
+    for ext, count in [(".mp3", 4), (".bin", 2)]:
+        matching = {path: n for path, n in files.items() if path.endswith(ext)}
+        assert len(matching) == count and set(matching.values()) == {1}, matching
+    choose(page.locator("a.home"))
+    page.wait_for_url(home)
+    expect(page.locator(section)).to_be_in_viewport()
+    assert all(urlsplit(url).netloc == urlsplit(base).netloc for url in requests)
+    assert not errors, errors
+    print("OK", home, viewport, flush=True)
+    context.close()
+
+
+def main():
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--base", default="http://127.0.0.1:8000/")
+    cli.add_argument("--browser", choices=["chrome", "webkit", "firefox"], default="chrome")
+    args = cli.parse_args()
+    with sync_playwright() as pw:
+        if args.browser == "chrome":
+            browser = pw.chromium.launch(channel="chrome", args=["--enable-gpu", "--mute-audio"])
+        else:
+            browser = getattr(pw, args.browser).launch()
+        try:
+            for mobile in (False, True):
+                review(browser, args.base, mobile, args.browser == "chrome")
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

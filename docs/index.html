@@ -32,9 +32,11 @@
   <link rel="stylesheet" href="assets/site.css?v=12">
   <link rel="stylesheet" href="assets/proof.css?v=5">
   <link rel="stylesheet" href="assets/projects.css?v=3">
+  <link rel="stylesheet" href="assets/take.css?v=2">
   <script src="assets/geometry.js" defer></script>
-  <script src="assets/site.js?v=8" defer></script>
+  <script src="assets/site.js?v=9" defer></script>
   <script src="assets/motion.js?v=4" defer></script>
+  <script src="assets/take.js?v=2" defer></script>
   <script src="assets/field.js?v=6" defer></script>
   <script src="assets/game-field.js?v=2" defer></script>
   <script type="application/ld+json">
@@ -64,8 +66,9 @@
     </a>
     <nav aria-label="Main">
       <a href="#research">Research</a>
-      <a href="#publications">Publications</a>
+      <a href="#publications"><span class="long">Publications</span><span class="short">Papers</span></a>
       <a href="#projects">Game AI</a>
+      <a href="#one-take-lab"><span class="long">One Take</span><span class="short">Film</span></a>
       <a href="#education">Education</a>
     </nav>
     <a class="language" lang="zh-Hans" hreflang="zh-Hans" href="zh/">中文</a>
@@ -295,6 +298,28 @@
           <p class="project-rate"><i>Balatro</i>, Checkered Deck, Gold Stake. Two models each won 1 of 1,024 simulated runs, <strong>0.10%</strong>.</p>
           <p class="enter" aria-hidden="true">Take a seat <span>→</span></p>
         </article>
+      </div>
+    </section>
+
+    <section class="take" id="one-take-lab" data-scene data-figure="none" aria-labelledby="take-title">
+      <div class="take-card">
+        <svg class="take-map" data-join="690" viewBox="0 0 1000 400" aria-hidden="true" focusable="false">
+          <path class="rooms" d="M560 140V20H20V380H560V260M20 138H470M20 262H470M560 60H980V340H560"/>
+          <g class="moving">
+            <g class="route"><path class="path-line" d="M60 78C130 30 190 132 270 98S400 44 478 108C545 164 610 186 690 188C770 190 850 164 940 170"/><path class="trace" d="M60 78C130 30 190 132 270 98S400 44 478 108C545 164 610 186 690 188"/><rect class="lens" x="-9" y="-9" width="18" height="18" rx="4" transform="translate(646 184)"/><circle class="dancer" cx="690" cy="188" r="10"/></g>
+            <g class="route"><path class="path-line" d="M60 200C130 246 180 150 262 194S390 246 470 202C540 172 610 198 690 200C770 202 850 180 940 186"/><path class="trace" d="M60 200C130 246 180 150 262 194S390 246 470 202C540 172 610 198 690 200"/><rect class="lens" x="-9" y="-9" width="18" height="18" rx="4" transform="translate(644 197)"/><circle class="dancer" cx="690" cy="200" r="10"/></g>
+            <g class="route"><path class="path-line" d="M60 322C150 370 200 266 286 310S420 356 490 292C545 240 610 214 690 212C770 210 850 196 940 202"/><path class="trace" d="M60 322C150 370 200 266 286 310S420 356 490 292C545 240 610 214 690 212"/><rect class="lens" x="-9" y="-9" width="18" height="18" rx="4" transform="translate(646 216)"/><circle class="dancer" cx="690" cy="212" r="10"/></g>
+          </g>
+          <circle class="ring" cx="690" cy="200" r="36" opacity=".6"/>
+        </svg>
+        <div class="take-copy">
+          <div>
+            <h2 id="take-title"><a href="/one-take-lab/">One Take Lab</a></h2>
+            <p class="take-line">Three dancers, three cameras, one continuous minute. Follow a dancer into the hall where all three meet and hear their version of the song.</p>
+            <p class="take-note">Interface in Chinese</p>
+          </div>
+          <p class="take-enter" aria-hidden="true">Watch the take <span>→</span></p>
+        </div>
       </div>
     </section>
 
