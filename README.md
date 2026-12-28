@@ -70,7 +70,9 @@ To test the local preview with Playwright for Python and Chromium installed, run
 
 ### one-take lab
 
-The [English](https://zhengtongdu.com/#one-take-lab) and [Chinese](https://zhengtongdu.com/zh/#one-take-lab) introductions lead to [one-take lab](https://zhengtongdu.com/one-take-lab/), a place to explore camera movement and blocking in 3D. The study uses WebGL 2 and a Chinese interface. The model and synchronized recordings load only when the study opens. Playback starts on request.
+The [English](https://zhengtongdu.com/#one-take-lab) and [Chinese](https://zhengtongdu.com/zh/#one-take-lab) introductions lead to [one-take lab](https://zhengtongdu.com/one-take-lab/), a place to explore camera movement and blocking in 3D. The study uses WebGL 2 and a Chinese interface. Playback starts on request.
+
+Activating the link starts the film transition and loads the study in a full-size, inert frame. The animation runs in a worker on browsers that support OffscreenCanvas. When the iris closes or the visitor skips the animation, the address changes to `/one-take-lab/` and the same frame becomes interactive. It shows the first shot if ready, or the study's existing progress indicator while the model finishes loading. Visiting or scrolling through the homepage does not request any study files. Direct links, refresh and reduced motion open the standalone study.
 
 `docs/one-take-lab/` is the output of the separate one-take lab project. Generate a release with `npm ci` and `ONE_TAKE_SCORE_DIR="$CLIPS" npm run pages` in that project's `web/` directory. The build verifies four synchronized 60.125-second clips by digest. Publish the contents of `dist-pages/` together, preserving the relative paths and removing outdated files within this directory. The homepage draws its own film strip and requires no media from that build.
 

@@ -604,6 +604,7 @@
   }
   function render(now) {
     frame = 0;
+    if (root.classList.contains("entering")) { previous = 0; return; }
     const gap = previous ? (now - previous) / 1000 : 0;
     const real = Math.min(.05, gap);
     previous = now;
@@ -650,6 +651,7 @@
 
   /* ---------- Input ---------- */
   addEventListener("scroll", invalidate, { passive: true });
+  addEventListener("entranceend", invalidate);
 
   stages.forEach((stage, i) => {
     const figure = figures[i], view = views[i];

@@ -4,18 +4,21 @@
 //   AlphaSpire    提灯的旅人冲上石阶，斩开影兽，跃起点燃塔顶的火盆
 //   AlphaBalatro  德州扑克的公共牌，翻牌、转牌，最后慢慢掀开河牌，镜头穿过黑桃
 //   one-take lab  一条不断的线边跑边画出布景，最后收拢成标志，光圈合上
-// 图形全部由代码生成，不请求任何资源，也不预先加载目标页。
+// 点按 one-take lab 时同步加载研究室，光圈合上后显示已准备好的画面。
 // 每段由两层画布组成：下层用二维画布画实体，上层用 WebGL 画粒子，后者不可用时改用二维画布。
 (() => {
-  const root = document.documentElement;
-  const zh = root.lang.startsWith("zh");
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // 同一份绘图代码也在 Worker 中运行，三维场景解压和初始化时转场能继续绘制。
+  const worker = typeof document === "undefined";
+  const root = worker ? null : document.documentElement;
+  const source = worker ? null : document.currentScript.src;
+  const zh = root?.lang.startsWith("zh");
+  const calm = !worker && matchMedia("(prefers-reduced-motion: reduce)");
   const projects = [
     { host: "#alphaspire", link: "h3 a", name: "AlphaSpire", look: "entrance-spire", scene: climb },
     { host: "#alphabalatro", link: "h3 a", name: "AlphaBalatro", look: "entrance-balatro", scene: river },
     { host: "#one-take-lab", link: 'a[href="/one-take-lab/"]', name: "one-take lab", look: "entrance-take", scene: take }
   ];
-  if (typeof HTMLDialogElement !== "function" || !projects.some(p => document.querySelector(p.host))) return;
+  if (!worker && (typeof HTMLDialogElement !== "function" || !projects.some(p => document.querySelector(p.host)))) return;
 
   /* ---------- 小工具 ---------- */
   const TAU = Math.PI * 2, OUT = 7, MAX = 12000;
@@ -46,7 +49,6 @@
     return list;
   };
   const A = table(11), B = table(222), C = table(3333);
-  const compact = Math.min(innerWidth, screen.width) < 700 || (navigator.hardwareConcurrency || 4) <= 2;
 
   /* ---------- 画布 ---------- */
   const vertex = `
@@ -129,30 +131,41 @@
     };
   }
 
-  function createStage(box) {
+  function dimensions(box) {
+    return { w: Math.max(1, box.clientWidth), h: Math.max(1, box.clientHeight), ratio: devicePixelRatio || 1 };
+  }
+
+  function layers(box) {
     const layer = () => {
       const canvas = document.createElement("canvas");
       canvas.setAttribute("aria-hidden", "true");
       box.prepend(canvas);
       return canvas;
     };
-    let light = layer();
-    const ink = layer(), c = ink.getContext("2d");
-    if (!c) throw new Error("Canvas is unavailable.");
-    let painter = webgl(light);
-    if (!painter) {
-      const fresh = light.cloneNode();
-      light.replaceWith(fresh);
-      light = fresh;
-      painter = flat(light);
-    }
+    const light = layer(), ink = layer();
     const style = getComputedStyle(box), color = {};
     for (const name of ["g0", "g1", "g2", "g3", "bg", "end", "fig", "shade", "foe", "flash"]) {
       const hex = parseInt(style.getPropertyValue("--" + name).trim().slice(1), 16) || 0;
       color[name] = [(hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255];
     }
-    const tones = [color.g0, color.g1, color.g2, color.g3];
     const dark = root.dataset.theme === "dark";
+    const compact = Math.min(innerWidth, screen.width) < 700 || (navigator.hardwareConcurrency || 4) <= 2;
+    return { ink, light, dark, compact, color, size: dimensions(box) };
+  }
+
+  function createStage({ ink, light, dark, compact, color, size }) {
+    const c = ink.getContext("2d");
+    if (!c) throw new Error("Canvas is unavailable.");
+    let painter = webgl(light);
+    if (!painter) {
+      if (!worker) {
+        const fresh = light.cloneNode();
+        light.replaceWith(fresh);
+        light = fresh;
+      }
+      painter = flat(light);
+    }
+    const tones = [color.g0, color.g1, color.g2, color.g3];
     const data = new Float32Array(MAX * OUT);
     let count = 0, dpr = 1;
     const stage = {
@@ -170,10 +183,11 @@
         data[o] = x; data[o + 1] = y; data[o + 2] = size; data[o + 3] = Math.min(1, alpha);
         data[o + 4] = mix(p[0], q[0], f); data[o + 5] = mix(p[1], q[1], f); data[o + 6] = mix(p[2], q[2], f);
       },
-      resize() {
-        const w = stage.w = Math.max(1, box.clientWidth), h = stage.h = Math.max(1, box.clientHeight);
+      resize({ w, h, ratio }) {
+        stage.w = w;
+        stage.h = h;
         // 大屏限制总像素，保证流畅。
-        dpr = Math.min(compact ? 1.5 : 2, devicePixelRatio || 1, Math.sqrt(5e6 / (w * h)));
+        dpr = Math.min(compact ? 1.5 : 2, ratio, Math.sqrt(5e6 / (w * h)));
         for (const canvas of [ink, light]) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
         painter?.size(w, h, dpr);
       },
@@ -186,7 +200,7 @@
       end() { painter?.draw(data, count, dark); },
       free() { painter?.free(); }
     };
-    stage.resize();
+    stage.resize(size);
     return stage;
   }
 
@@ -751,10 +765,27 @@
     return list;
   }
 
+  // 标志在第 3.3 秒才开始出现。按帧取点，整页只需计算一次。
+  const logoCount = 900, takeLength = 5, foldAt = 3.3;
+  const logo = { x: new Float32Array(logoCount), y: new Float32Array(logoCount) };
+  let sampled = 0, outline, pathLength;
+  function sampleLogo(end) {
+    if (!outline) {
+      outline = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      outline.setAttribute("d", LINE);
+      pathLength = outline.getTotalLength();
+    }
+    while (sampled < end) {
+      const p = outline.getPointAtLength(pathLength * sampled / (logoCount - 1));
+      logo.x[sampled] = p.x; logo.y[sampled] = p.y;
+      sampled++;
+    }
+  }
+
   function take(stage) {
     const { c, dot, paint } = stage;
-    const M = 900, STRIDE = .62, PACE = 3.35, CUT = 3.3;
-    const wx = new Float32Array(M), wy = new Float32Array(M), gx = new Float32Array(M), gy = new Float32Array(M);
+    const M = logoCount, STRIDE = .62, PACE = 3.35, CUT = foldAt;
+    const wx = new Float32Array(M), wy = new Float32Array(M), { x: gx, y: gy } = logo;
     const sx = new Float32Array(M), sy = new Float32Array(M);
 
     // 布景和标志都按长度等分成 M 个点，同一序号的点互相对应，所以线从头到尾没有断开。
@@ -766,10 +797,6 @@
       const f = seg(at, run[j], run[j + 1]);
       wx[i] = mix(world[j][0], world[j + 1][0], f); wy[i] = mix(world[j][1], world[j + 1][1], f);
     }
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", LINE);
-    const total = path.getTotalLength();
-    for (let i = 0; i < M; i++) { const p = path.getPointAtLength(total * i / (M - 1)); gx[i] = p.x; gy[i] = p.y; }
 
     let head = 0, goal = 0;
 
@@ -815,8 +842,9 @@
     }
 
     return {
-      length: 5,
+      length: takeLength,
       draw(t, dt) {
+        if (!worker && sampled < M) sampleLogo(Math.ceil(M * seg(t + .04, 0, CUT - .25)));
         const { w, h, rich } = stage, wide = w > .95 * h, diag = Math.hypot(w, h);
         const H = Math.min(.34 * w, .26 * h) * mix(1.16, .94, smooth(seg(t, .4, 3.1))), X = PACE * (t - .4);
         const ax = w * (wide ? .47 : .62), ground = h * .7 + .006 * h * Math.sin(2.1 * t);
@@ -940,37 +968,212 @@
     };
   }
 
+  // 两种绘制环境共用同一条时间轴。切到别的标签页时暂停，回来接着演。
+  function animate(stage, makeScene, finish) {
+    const scene = makeScene(stage);
+    let frame, clock = 0, last = 0, paused = false;
+    function step(now) {
+      if (paused) return;
+      const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
+      last = now;
+      clock += dt;
+      if (worker && !sampled) clock = Math.min(clock, foldAt);
+      try {
+        stage.begin();
+        scene.draw(Math.min(clock, scene.length), dt);
+        stage.end();
+      } catch (error) {
+        console.error("Entrance animation failed.", error);
+        finish();
+        return;
+      }
+      if (clock >= scene.length) finish();
+      else frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+    return {
+      length: scene.length,
+      resize: stage.resize,
+      pause(hidden) {
+        paused = hidden;
+        last = 0;
+        cancelAnimationFrame(frame);
+        if (!paused) frame = requestAnimationFrame(step);
+      },
+      free() { cancelAnimationFrame(frame); stage.free(); }
+    };
+  }
+
+  if (worker) {
+    let show;
+    self.onmessage = ({ data }) => {
+      if (data.start) {
+        for (const [name, file, weight] of [["Newsreader", "newsreader", "200 800"], ["Source Sans 3", "source-sans-3", "200 900"]]) {
+          const font = new FontFace(name, 'url("fonts/' + file + '.woff2")', { weight });
+          self.fonts.add(font);
+          font.load().catch(error => console.warn("Could not load " + name, error));
+        }
+        show = animate(createStage(data.start), take, () => self.postMessage("finished"));
+        self.postMessage("started");
+      } else if (data.points) {
+        logo.x.set(data.points.x);
+        logo.y.set(data.points.y);
+        sampled = logoCount;
+      } else if (data.size) show.resize(data.size);
+      else show.pause(data.hidden);
+    };
+    return;
+  }
+
+  function play(mine, project, finish) {
+    const { box } = mine;
+    const local = () => animate(createStage(layers(box)), project.scene, finish);
+    if (!mine.player || !window.Worker || !window.OffscreenCanvas ||
+        !HTMLCanvasElement.prototype.transferControlToOffscreen) return local();
+    let thread, sampling, startup;
+    function free() {
+      clearTimeout(startup);
+      cancelAnimationFrame(sampling);
+      thread?.terminate();
+    }
+    function useLocal(error) {
+      free();
+      if (mine !== session || mine.left) return;
+      console.warn("Cannot run the transition in a worker.", error);
+      for (const layer of box.querySelectorAll("canvas")) layer.remove();
+      mine.stage = local();
+    }
+    try {
+      thread = new Worker(source, { name: "one-take-motion" });
+      thread.onerror = useLocal;
+      thread.onmessage = ({ data }) => {
+        clearTimeout(startup);
+        if (data === "finished") finish();
+      };
+      // 网络没有及时返回 Worker 脚本时，利用主页已有的绘图代码继续播放。
+      startup = setTimeout(() => useLocal(new Error("Worker startup timed out.")), 1200);
+      const start = layers(box);
+      start.ink = start.ink.transferControlToOffscreen();
+      start.light = start.light.transferControlToOffscreen();
+      thread.postMessage({ start }, [start.ink, start.light]);
+      const begin = performance.now();
+      function sample(now) {
+        const fraction = seg(now - begin, 0, 2250);
+        sampleLogo(Math.max(Math.ceil(logoCount * fraction), Math.min(sampled + 8, logoCount)));
+        if (sampled === logoCount) thread.postMessage({ points: logo });
+        else sampling = requestAnimationFrame(sample);
+      }
+      sampling = requestAnimationFrame(sample);
+      return {
+        length: takeLength, free,
+        resize: size => thread.postMessage({ size }),
+        pause: hidden => thread.postMessage({ hidden })
+      };
+    } catch (error) {
+      useLocal(error);
+      return mine.stage;
+    }
+  }
+
   /* ---------- 播放、跳过和跳转 ---------- */
   let session = null;
   const still = () => root.classList.contains("still") || calm.matches;
+  const homeTitle = document.title;
+  const homeBase = document.baseURI;
+
+  // 只在点按时打开同源研究室。让播放器从一开始就用全屏尺寸计算机位。
+  // 转场结束后保留同一份页面，慢网下也能继续当前的传输和进度显示。
+  function prepareLab(box, href) {
+    const player = document.createElement("iframe");
+    player.title = "one-take lab";
+    player.inert = true;
+    player.src = href;
+    const opening = document.createElement("p");
+    opening.setAttribute("role", "status");
+    opening.textContent = zh ? "正在打开 one-take lab…" : "Opening one-take lab…";
+    const direct = document.createElement("a");
+    direct.href = href;
+    direct.textContent = zh ? "直接打开" : "Open directly";
+    opening.append(" ", direct);
+
+    player.addEventListener("load", () => {
+      const doc = player.contentDocument;
+      if (!doc || doc.URL === "about:blank") return;
+      const back = doc.querySelector("a.home");
+      if (back) {
+        back.href = new URL("#one-take-lab", homeBase).href;
+        back.target = "_top";
+      }
+      opening.remove();
+      player.classList.add("loaded");
+      if (!player.inert) {
+        document.title = doc.title || player.title;
+        player.focus({ preventScroll: true });
+      }
+    });
+    box.append(opening, player);
+    return player;
+  }
+
+  function revealLab(mine, href) {
+    const { box, player } = mine;
+    // 更换地址时，主页上的图标和延迟加载的图片仍按原地址解析。
+    const base = mine.base = document.createElement("base");
+    base.href = homeBase;
+    document.head.prepend(base);
+    try {
+      if (!history.state?.oneTakeLab) history.pushState({ oneTakeLab: true }, "", href);
+    } catch (error) {
+      console.error("Could not update the lab address.", error);
+      clear();
+      location.assign(href);
+      return;
+    }
+    mine.events.abort();
+    mine.stage?.free();
+    mine.stage = null;
+    for (const el of box.querySelectorAll("canvas, .entrance-skip")) el.remove();
+    box.className = "lab-player";
+    box.setAttribute("aria-label", player.title);
+    box.addEventListener("cancel", e => e.preventDefault());
+    root.classList.add("lab-open");
+    document.title = player.contentDocument?.title || player.title;
+    player.inert = false;
+    if (player.classList.contains("loaded")) player.focus({ preventScroll: true });
+  }
 
   // 移除遮罩并恢复主页。离开页面、后退回来或跳转迟迟没有发生时调用。
   function clear() {
     const old = session;
     if (!old) return;
     session = null;
-    cancelAnimationFrame(old.frame);
     clearTimeout(old.guard);
     old.events.abort();
     // 关闭对话框时浏览器会把焦点还给原来的链接。
     if (old.box.open) old.box.close();
     old.box.remove();
     old.stage?.free();
-    root.classList.remove("entering");
+    old.base?.remove();
+    if (old.player) document.title = homeTitle;
+    root.classList.remove("entering", "lab-open");
     dispatchEvent(new Event("entranceend"));
   }
 
-  function enter(project, link) {
+  function enter(project, link, restoring = false) {
     const href = link.href, box = document.createElement("dialog"), events = new AbortController();
-    const mine = session = { box, events, stage: null, frame: 0, guard: 0, left: false };
+    const mine = session = { box, events, stage: null, guard: 0, left: false };
     const listen = (target, type, run, options) => target.addEventListener(type, run, { signal: events.signal, ...options });
 
     // 跳转的唯一出口，只执行一次。
     function leave() {
       if (session !== mine || mine.left) return;
       mine.left = true;
-      cancelAnimationFrame(mine.frame);
       clearTimeout(mine.guard);
+      if (mine.player && box.open) {
+        revealLab(mine, href);
+        return;
+      }
+      mine.stage?.pause(true);
       box.classList.add("entrance-done");
       // 网络太慢或跳转被取消时，把主页还给读者。
       mine.guard = setTimeout(clear, 12000);
@@ -991,6 +1194,8 @@
       // 焦点放在对话框本身。按住回车不放时，重复的按键不会误触跳过。
       box.focus({ preventScroll: true });
       root.classList.add("entering");
+      if (project.scene === take && link.origin === location.origin) mine.player = prepareLab(box, href);
+      if (restoring) { leave(); return; }
 
       listen(skip, "click", leave);
       listen(box, "cancel", event => { event.preventDefault(); leave(); });
@@ -1003,36 +1208,15 @@
       });
       listen(window, "motionchange", () => { if (still()) leave(); });
 
-      const stage = mine.stage = createStage(box), scene = project.scene(stage);
-      listen(window, "resize", () => { if (!mine.left) stage.resize(); });
-
-      // 按实际绘制的时间推进，切到别的标签页时停住，回来接着演。
-      let clock = 0, last = 0;
-      const step = now => {
-        if (session !== mine || mine.left) return;
-        const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
-        last = now;
-        clock += dt;
-        try {
-          stage.begin();
-          scene.draw(Math.min(clock, scene.length), dt);
-          stage.end();
-        } catch (error) {
-          console.warn("Entrance animation failed, opening the page directly.", error);
-          leave();
-          return;
-        }
-        if (clock >= scene.length) leave();
-        else mine.frame = requestAnimationFrame(step);
-      };
-      mine.frame = requestAnimationFrame(step);
+      mine.stage = play(mine, project, leave);
+      listen(window, "resize", () => { if (!mine.left) mine.stage.resize(dimensions(box)); });
 
       // 画面长时间不动时也要进入项目页。页面在后台时不计时。
       const arm = () => {
         clearTimeout(mine.guard);
-        if (!document.hidden && !mine.left) mine.guard = setTimeout(leave, scene.length * 2000 + 2500);
+        if (!document.hidden && !mine.left) mine.guard = setTimeout(leave, mine.stage.length * 2000 + 2500);
       };
-      listen(document, "visibilitychange", () => { last = 0; arm(); });
+      listen(document, "visibilitychange", () => { if (!mine.left) { mine.stage.pause(document.hidden); arm(); } });
       arm();
     } catch (error) {
       console.warn("Entrance animation unavailable, opening the page directly.", error);
@@ -1080,6 +1264,25 @@
     enter(hit.project, hit.link);
   });
 
-  addEventListener("pagehide", clear);
-  addEventListener("pageshow", event => { if (event.persisted) clear(); });
+  // 后退时释放研究室的资源。再次前进时保留主页语言，直接打开播放器。
+  addEventListener("popstate", event => {
+    if (event.state?.oneTakeLab) {
+      if (!session?.player) {
+        const lab = projects.find(p => p.scene === take);
+        enter(lab, document.querySelector(lab.host).querySelector(lab.link), true);
+      }
+    } else {
+      // 同页后退不会自动询问播放器。沿用研究室的离开检查，保护未保存的机位。
+      const lab = session?.left && session.player?.contentDocument?.defaultView;
+      if (lab && !lab.dispatchEvent(new Event("beforeunload", { cancelable: true }))) {
+        if (!confirm(zh ? "机位路线尚未保存。仍要返回主页吗？" : "Your camera routes have unsaved changes. Leave the lab?")) {
+          history.forward();
+          return;
+        }
+      }
+      clear();
+    }
+  });
+  addEventListener("pagehide", () => { if (!history.state?.oneTakeLab) clear(); });
+  addEventListener("pageshow", event => { if (event.persisted && !history.state?.oneTakeLab) clear(); });
 })();
