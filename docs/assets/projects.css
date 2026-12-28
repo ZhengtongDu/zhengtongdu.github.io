@@ -56,26 +56,38 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1.5rem, 5vw, 4.5rem);
 }
-.project-pair article { display: flex; flex-direction: column; min-width: 0; }
-.project-pair .art { height: clamp(260px, 47svh, 500px); }
+/* 图、标志、文字依次向下，共用一条中轴。塔的中轴正好接到标志里的高塔，牌扇正好对着标志里的牌 */
+.project-pair article { display: flex; flex-direction: column; min-width: 0; text-align: center; }
+.project-pair { --art: clamp(250px, 44svh, 480px); }
+.project-pair .art { height: var(--art); }
+/* 牌扇比塔矮，画框收短并靠下，让筹码贴近标志 */
+#alphabalatro .art { height: calc(var(--art) * .9); margin-top: calc(var(--art) * .1); }
 .games h3 { font-size: 1rem; line-height: 1; }
 .games h3 a { display: block; color: var(--ink); }
 /* 整个画面都可以点击。order 会改变层叠次序，用 z-index 保证链接始终在画面上方 */
 .games h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .games h3 a:focus-visible { outline: none; }
 .games h3 a:focus-visible::after { outline: 2px solid var(--cool); outline-offset: 6px; border-radius: 4px; }
-.games .logo-spire { width: min(100%, 236px); }
-.games .logo-balatro { width: min(100%, 300px); }
-.game-line { margin-top: .85rem; font: 500 1.32rem/1.35 var(--serif); color: var(--ink); }
+/* 两个标志高度相近，左右并排时分量一致 */
+.games h3 { margin-top: .7rem; }
+.games .logo { margin-inline: auto; }
+.games .logo-spire { width: min(100%, 230px); }
+.games .logo-balatro { width: min(100%, 308px); }
+.game-line { margin-top: .85rem; text-wrap: balance; font: 500 1.32rem/1.35 var(--serif); color: var(--ink); }
 .game-line:lang(zh) { font: 600 1.12rem/1.6 var(--sans); }
-.project-rate { margin-top: .3rem; font-size: 1.02rem; line-height: 1.45; color: var(--sub); font-variant-numeric: tabular-nums; }
+.project-rate { margin: .3rem auto 0; max-width: 31em; text-wrap: balance; font-size: 1.02rem; line-height: 1.45; color: var(--sub); font-variant-numeric: tabular-nums; }
 .project-rate:lang(zh) { font-size: .95rem; line-height: 1.7; }
 .project-rate strong { color: var(--ink); }
 .enter { margin-top: .45rem; font-weight: 600; color: var(--link); }
 .enter span { display: inline-block; }
-#alphabalatro h3 { order: -1; align-self: center; margin-top: .4rem; }
-#alphabalatro h3 a { width: 300px; max-width: 100%; }
-#alphabalatro :is(.game-line, .project-rate, .enter) { text-align: center; }
+/* 并排时两栏共用行高，标志、短句、成绩和入口逐行对齐，中英文换行不同也不会错开 */
+@supports (grid-template-rows: subgrid) {
+  @media screen and (min-width: 55.01rem) {
+    .project-pair { row-gap: 0; }
+    .project-pair article { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+    .project-pair h3 { align-self: center; }
+  }
+}
 
 /* 项目页 */
 .project-page { background: var(--page); }
@@ -156,6 +168,7 @@ html:not(.js) .act { display: none; }
 /* 无脚本时各页自上而下排列 */
 html:not(.js) .slide { width: min(720px, 88%); margin-inline: auto; padding-block: 2.2rem; border-bottom: 1px solid var(--line); }
 html:not(.js) .page { display: block; }
+html:not(.js) .title-table { display: flex; flex-direction: column; }
 html:not(.js) .slide .art { height: 320px; margin-block: 1.2rem; }
 html:not(.js) .art:not(:has(img)) { display: none; }
 
@@ -201,7 +214,6 @@ html:not(.js) .art:not(:has(img)) { display: none; }
   .balatro h1 { width: min(100%, 560px); margin-inline: auto; }
   .page.stage-set { justify-items: center; text-align: center; }
   .stage-set .copy p { margin-inline: auto; }
-  .title-table > h1 { order: -2; }
   .js .pager {
     display: flex;
     align-items: center;
@@ -233,7 +245,8 @@ html:not(.js) .art:not(:has(img)) { display: none; }
   .page.finale > .art { height: clamp(170px, calc(var(--room) * .36), 330px); }
   .finale .boards { grid-template-columns: 1fr 1fr; gap: 1.8rem; max-width: 880px; margin-inline: auto; }
   .finale .copy .onward { justify-content: center; }
-  .title-table h1 { width: min(100%, max(240px, calc(var(--room) * .72)), 560px); }
+  /* 封面与主页一致，牌扇在上，标志在下。标志略收小，把高度让给牌扇 */
+  .title-table h1 { width: min(100%, max(240px, calc(var(--room) * .6)), 480px); }
 }
 @media screen and (max-width: 45.99rem) {
   .stage-set .onward { justify-content: center; }
@@ -281,12 +294,23 @@ html:not(.js) .art:not(:has(img)) { display: none; }
   .stage-set:not(.title-table) .copy p { margin-inline: 0; }
   .finale .boards { grid-template-columns: minmax(0, 1fr); gap: .8rem; margin-inline: 0; }
   .stage-set .onward, .finale .copy .onward { justify-content: flex-start; }
-  .page.title-table { grid-template-areas: "logo art" "copy art"; row-gap: .7rem; }
-  .title-table > h1 { grid-area: logo; align-self: end; }
-  .page.title-table > .art { grid-area: art; }
-  .title-table > .copy { grid-area: copy; align-self: start; }
+  /* AlphaBalatro 封面：左栏牌扇在上、标志在下，共用中线，短文在右栏。
+     --cover 是页眉和页码之间的高度，标志占约三分之一，余下的都给牌扇 */
+  .title-table { --cover: calc(100svh - 6rem); }
+  .page.title-table {
+    grid-template: "art copy" minmax(0, 1fr) "logo copy" auto / minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: .4rem 1.6rem;
+    margin-block: 0;
+  }
+  .page.title-table > .art { grid-area: art; position: relative; align-self: stretch; height: auto; }
+  .title-table > h1 { grid-area: logo; }
+  .title-table > .copy { grid-area: copy; align-self: center; align-self: safe center; justify-self: stretch; text-align: left; }
+  .title-table .copy .lead { text-wrap: balance; }
+  /* 关闭脚本时没有翻页容器，直接给出同样的高度，第一屏就能看全 */
+  html:not(.js) .title-table { display: grid; height: var(--cover); }
+  html:not(.js) .title-table > .art { height: auto; margin-block: 0; }
   .spire h1 { width: min(100%, calc(80svh - 70px)); }
-  .title-table h1 { width: min(100%, calc(100svh - 90px)); }
+  .title-table h1 { width: min(100%, calc(var(--cover) * .84)); }
   .slide h2, .slide h2:lang(zh) { font-size: clamp(1.5rem, 4.2vw, 2.2rem); }
   .win-rate { font-size: 3rem; margin-top: .5rem; }
   .copy p { margin-top: .55rem; }
@@ -304,6 +328,7 @@ html:not(.js) .art:not(:has(img)) { display: none; }
     overflow-x: clip;
   }
   .js .project-page .mast { position: static; }
+  .title-table { --cover: 12rem; }
   .spire h1, .title-table h1 { width: min(100%, 180px); }
 }
 
@@ -319,7 +344,9 @@ html:not(.js) .art:not(:has(img)) { display: none; }
 @media (max-width: 55rem) {
   .games { min-height: auto; }
   .project-pair { grid-template-columns: minmax(0, 1fr); gap: 4rem; }
-  .project-pair .art { height: clamp(290px, 46svh, 430px); }
+  .project-pair { --art: clamp(290px, 46svh, 430px); }
+  /* 单栏时牌扇的大小由宽度决定，画框跟着宽度走，上下不留大块空白 */
+  #alphabalatro .art { height: clamp(220px, 66vw, 400px); margin-top: 0; }
 }
 @media (max-width: 47rem) {
   .mast nav { gap: 1.9vw; }

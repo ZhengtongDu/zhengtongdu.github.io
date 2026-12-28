@@ -31,14 +31,15 @@
   <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css?v=12">
   <link rel="stylesheet" href="../assets/proof.css?v=5">
-  <link rel="stylesheet" href="../assets/projects.css?v=3">
-  <link rel="stylesheet" href="../assets/take.css?v=2">
+  <link rel="stylesheet" href="../assets/projects.css?v=4">
+  <link rel="stylesheet" href="../assets/take.css?v=5">
+  <link rel="stylesheet" href="../assets/entrances.css?v=1">
   <script src="../assets/geometry.js" defer></script>
-  <script src="../assets/site.js?v=9" defer></script>
+  <script src="../assets/site.js?v=10" defer></script>
   <script src="../assets/motion.js?v=4" defer></script>
-  <script src="../assets/take.js?v=2" defer></script>
-  <script src="../assets/field.js?v=6" defer></script>
-  <script src="../assets/game-field.js?v=2" defer></script>
+  <script src="../assets/field.js?v=8" defer></script>
+  <script src="../assets/game-field.js?v=3" defer></script>
+  <script src="../assets/entrances.js?v=1" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -67,8 +68,7 @@
     <nav aria-label="主导航">
       <a href="#research"><span class="long">研究方向</span><span class="short">研究</span></a>
       <a href="#publications">论文</a>
-      <a href="#projects">游戏 AI</a>
-      <a href="#one-take-lab">一镜到底</a>
+      <a href="#interests">兴趣</a>
       <a href="#education"><span class="long">教育经历</span><span class="short">教育</span></a>
     </nav>
     <a class="language" lang="en" hreflang="en" href="../">English</a>
@@ -246,12 +246,18 @@
       </figure>
     </section>
 
+    <section class="interests" id="interests" aria-labelledby="interests-title">
+    <header class="interests-head">
+      <h2 id="interests-title">兴趣</h2>
+      <p>研究之余，教 AI 打游戏，也琢磨镜头怎么走。往下还有 <a href="#one-take-lab"><span lang="en">one-take lab</span><span aria-hidden="true"> ↓</span></a></p>
+    </header>
+
     <section class="games" id="projects" data-scene data-figure="none" aria-labelledby="games-title">
-      <h2 id="games-title">游戏 AI</h2>
+      <h2 id="games-title" aria-level="3">游戏 AI</h2>
       <div class="project-pair">
         <article id="alphaspire" data-game="spire">
           <div class="art" data-art="tower"><img class="still-art" loading="lazy" src="../assets/spire.svg" width="400" height="480" alt="一座由光点组成的高塔，火光沿阶梯盘旋而上，塔顶燃着火焰。"></div>
-          <h3 lang="en"><a href="alphaspire/">
+          <h3 lang="en" aria-level="4"><a href="alphaspire/">
             <span class="sr-only">AlphaSpire</span>
             <svg class="logo logo-spire" viewBox="0 0 426 246" aria-hidden="true" focusable="false">
               <path class="big" d="M71 140H29L11 164 62 206 44 231H1M102 240V140H146L163 163.500 146 187H102M270 240V140H314L331 163.500 314 187H270M294 187 330 240M424 140H368V231H424M368 185H412"/>
@@ -267,7 +273,7 @@
         </article>
         <article id="alphabalatro" data-game="balatro">
           <div class="art" data-art="fan"><img class="still-art" loading="lazy" src="../assets/cards.svg" width="520" height="330" alt="五张牌展开成扇形，黑桃与红桃相间，下方有三枚金色筹码。"></div>
-          <h3 lang="en"><a href="alphabalatro/">
+          <h3 lang="en" aria-level="4"><a href="alphabalatro/">
             <span class="sr-only">AlphaBalatro</span>
             <svg class="logo logo-balatro" viewBox="62 4 436 186" aria-hidden="true" focusable="false">
               <text class="small" x="287" y="42">ALPHA</text>
@@ -289,25 +295,29 @@
       </div>
     </section>
 
-    <section class="take" id="one-take-lab" data-scene data-figure="none" aria-labelledby="take-title">
+    <section class="take" id="one-take-lab" data-scene aria-labelledby="take-title">
       <div class="take-card">
-        <svg class="take-map" data-join="690" viewBox="0 0 1000 400" aria-hidden="true" focusable="false">
-          <path class="rooms" d="M560 140V20H20V380H560V260M20 138H470M20 262H470M560 60H980V340H560"/>
-          <g class="moving">
-            <g class="route"><path class="path-line" d="M60 78C130 30 190 132 270 98S400 44 478 108C545 164 610 186 690 188C770 190 850 164 940 170"/><path class="trace" d="M60 78C130 30 190 132 270 98S400 44 478 108C545 164 610 186 690 188"/><rect class="lens" x="-9" y="-9" width="18" height="18" rx="4" transform="translate(646 184)"/><circle class="dancer" cx="690" cy="188" r="10"/></g>
-            <g class="route"><path class="path-line" d="M60 200C130 246 180 150 262 194S390 246 470 202C540 172 610 198 690 200C770 202 850 180 940 186"/><path class="trace" d="M60 200C130 246 180 150 262 194S390 246 470 202C540 172 610 198 690 200"/><rect class="lens" x="-9" y="-9" width="18" height="18" rx="4" transform="translate(644 197)"/><circle class="dancer" cx="690" cy="200" r="10"/></g>
-            <g class="route"><path class="path-line" d="M60 322C150 370 200 266 286 310S420 356 490 292C545 240 610 214 690 212C770 210 850 196 940 202"/><path class="trace" d="M60 322C150 370 200 266 286 310S420 356 490 292C545 240 610 214 690 212"/><rect class="lens" x="-9" y="-9" width="18" height="18" rx="4" transform="translate(646 216)"/><circle class="dancer" cx="690" cy="212" r="10"/></g>
-          </g>
-          <circle class="ring" cx="690" cy="200" r="36" opacity=".6"/>
-        </svg>
+        <div class="reel" data-figure="film" aria-hidden="true"><img class="still-reel" loading="lazy" src="../assets/one-take.svg" width="1200" height="490" alt=""></div>
         <div class="take-copy">
           <div>
-            <h2 id="take-title"><a href="/one-take-lab/">三路会合</a></h2>
-            <p class="take-line">一分钟的长镜头里，三位舞者从不同的房间出发，三台摄影机一路跟拍，直到大家在大厅会合。选择一位舞者，镜头和歌声就会一起切换。</p>
+            <h2 id="take-title" lang="en" aria-level="3"><a href="/one-take-lab/">
+              <span class="sr-only">one-take lab</span>
+              <svg class="logo logo-take" viewBox="8 34 618 296" aria-hidden="true" focusable="false">
+                <path class="beam" d="M230 240 322 222V300L230 272Z"/>
+                <path class="line" d="M48 150A30 30 0 0 0 48 90A30 30 0 0 0 48 150H90A12 12 0 0 0 102 138V116A26 26 0 0 1 154 116V138A12 12 0 0 0 166 150C184 150 180 126 200 126H222Q236 126 236 120A30 30 0 0 0 176 120A30 30 0 0 0 206 150H238C264 150 258 96 284 96H364H340V52V138A12 12 0 0 0 352 150H404A30 30 0 0 0 404 90A30 30 0 0 0 404 150A30 30 0 0 0 434 120V90V138A12 12 0 0 0 446 150H460A12 12 0 0 0 472 138V45V126L506 92L484 114L505 141Q512 150 524 150C542 150 538 126 558 126H580Q594 126 594 120A30 30 0 0 0 534 120A30 30 0 0 0 564 150H590A25 25 0 0 1 590 200H108A59 59 0 0 0 108 318H322C352 318 402 286 402 250C402 214 370 214 370 250V306A12 12 0 0 0 382 318H442A30 30 0 0 0 442 258A30 30 0 0 0 442 318A30 30 0 0 0 472 288V258V306A12 12 0 0 0 484 318H500A12 12 0 0 0 512 306V224V288A30 30 0 0 0 572 288A30 30 0 0 0 512 288"/>
+                <path class="rig" fill-rule="evenodd" d="M153 244H197A7 7 0 0 1 204 251V252L226 240V272L204 262V265A7 7 0 0 1 197 272H153A7 7 0 0 1 146 265V251A7 7 0 0 1 153 244ZM178 272H186V286H178ZM141 286H223A5 5 0 0 1 223 296H141A5 5 0 0 1 141 286ZM172 234A10 10 0 1 0 152 234A10 10 0 1 0 172 234ZM165.500 234A3.500 3.500 0 1 1 158.500 234A3.500 3.500 0 1 1 165.500 234ZM197 234A10 10 0 1 0 177 234A10 10 0 1 0 197 234ZM190.500 234A3.500 3.500 0 1 1 183.500 234A3.500 3.500 0 1 1 190.500 234ZM158 304.500A8 8 0 1 0 142 304.500A8 8 0 1 0 158 304.500ZM222 304.500A8 8 0 1 0 206 304.500A8 8 0 1 0 222 304.500Z"/>
+                <circle class="rec" cx="48" cy="120" r="9.500"/>
+                <circle class="rec" cx="160" cy="258" r="4.500"/>
+              </svg>
+            </a></h2>
+            <p class="take-line">一刀不剪，镜头该怎么走？到三维空间里换个视角，看调度与走位如何合拍。</p>
           </div>
-          <p class="take-enter" aria-hidden="true">进入一镜到底研究室 <span>→</span></p>
+          <div class="take-go">
+            <p class="take-enter" aria-hidden="true">进来转转 <span>→</span></p>
+          </div>
         </div>
       </div>
+    </section>
     </section>
 
     <section class="path" data-scene id="education" aria-labelledby="education-title">

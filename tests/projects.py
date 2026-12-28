@@ -63,6 +63,7 @@ def check_project(page, base, prefix, slug, touch, js):
     expect(page.locator(".slide").first.locator(".logo")).to_be_visible()
     expect(page.locator(".slide").nth(3).locator("time")).to_have_attribute("datetime", "2026-12-27")
     if slug == "alphabalatro":
+        check_card_logo(page)
         for number in ("371,064", "139,784", "510,848"):
             expect(page.locator("#last-hand")).to_contain_text(number)
     else:
@@ -129,22 +130,35 @@ def exercise(browser, base, touch, js):
     page.set_default_navigation_timeout(45000)
     page.goto(base)
     expect(page.locator("html")).to_have_attribute("lang", "en")
-    page.locator('nav a[href="#projects"]').click()
-    expect(page).to_have_url(base + "#projects")
+    nav = page.locator(".mast nav")
+    expect(nav.locator("a")).to_have_count(4)
+    interests = nav.locator('a[href="#interests"]')
+    expect(interests).to_have_text("Interests")
+    expect(nav.locator('a[href="#projects"],a[href="#one-take-lab"]')).to_have_count(0)
+    interests.click()
+    expect(page).to_have_url(base + "#interests")
+    expect(page.locator("#interests #projects")).to_have_count(1)
+    expect(page.locator("#interests #one-take-lab")).to_have_count(1)
     expect(page.locator("#projects")).to_be_in_viewport()
     if js:
+        expect(interests).to_have_attribute("aria-current", "true")
         expect(page.locator("#projects .game-field")).to_have_count(2)
         expect(page.locator(".motion")).to_have_attribute("aria-pressed", "true")
         page.locator(".theme").click()
         expect(page.locator("html")).to_have_attribute("data-theme", "light")
+        page.goto(base + "#projects")
         page.locator(".language").click()
         page.wait_for_url(base + "zh/#projects")
+        expect(interests).to_have_text("兴趣")
     for prefix in ["", "zh/"]:
         for slug, (rate, _) in PROJECTS.items():
             page.goto(base + prefix + "#projects")
             entry = page.locator("#" + slug)
             expect(entry.locator(".project-rate")).to_contain_text(rate)
             entry.scroll_into_view_if_needed()
+            picture = entry.locator(".art").bounding_box()
+            logo = entry.locator("h3 .logo").bounding_box()
+            assert logo["y"] >= picture["y"] + picture["height"] - 1, (slug, picture, logo)
             if js:
                 expect(entry.locator("canvas.game-field")).to_be_visible()
                 expect(page.locator(f"#{slug}.drawn, #{slug} .drawn")).to_have_count(1)
@@ -170,6 +184,13 @@ def exercise(browser, base, touch, js):
     print("OK", base, "touch" if touch else "desktop", "JS" if js else "HTML", flush=True)
 
 
+def check_card_logo(page):
+    picture = page.locator("#title .art").bounding_box()
+    logo = page.locator("#title .logo").bounding_box()
+    assert picture["height"] > 0 and logo["y"] >= picture["y"] + picture["height"] - 1, (picture, logo)
+    assert abs((picture["x"] + picture["width"] / 2) - (logo["x"] + logo["width"] / 2)) < 2, (picture, logo)
+
+
 def check_compact(browser, base):
     # 横屏与窄屏的封面应当完整，长页面可以用键盘读到底部。
     page = browser.new_page(reduced_motion="reduce", viewport={"width": 320, "height": 568})
@@ -179,10 +200,12 @@ def check_compact(browser, base):
         page.goto(urljoin(base, slug + "/"))
         page.evaluate("document.fonts.ready")
         check_slide(page, 0)
-        for width, height in [(320, 568), (844, 390), (1280, 720), (390, 844)]:
+        for width, height in [(320, 568), (568, 320), (667, 375), (844, 390), (1280, 720), (390, 844)]:
             page.set_viewport_size({"width": width, "height": height})
             expect(page.locator("#title .copy p.small")).to_be_in_viewport(ratio=.99)
             expect(page.locator("#title .logo")).to_be_in_viewport(ratio=.99)
+            if slug == "alphabalatro":
+                check_card_logo(page)
         page.set_viewport_size({"width": 568, "height": 320})
         page.locator("#title").focus()
         page.keyboard.press("End")
@@ -216,7 +239,7 @@ def main():
     with sync_playwright() as p:
         if args.browser in ("chrome", "chromium"):
             browser = p.chromium.launch(channel="chrome" if args.browser == "chrome" else None,
-                                        args=["--disable-webgl"] if args.no_webgl else [])
+                                        args=["--mute-audio", "--disable-webgl" if args.no_webgl else "--enable-gpu"])
         else:
             if args.no_webgl:
                 parser.error("--no-webgl requires Chrome or Chromium")

@@ -5,7 +5,7 @@ from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
-def review(browser, base, mobile, muted_playback):
+def review(browser, base, mobile, muted_playback, home_only):
     viewport = {"width": 390, "height": 844} if mobile else {"width": 1440, "height": 900}
     context = browser.new_context(viewport=viewport, has_touch=mobile, reduced_motion="reduce")
     page = context.new_page()
@@ -37,17 +37,29 @@ def review(browser, base, mobile, muted_playback):
     home = urljoin(base, dest) + section
     page.goto(urljoin(base, start) + section)
     expect(page.locator(section)).to_be_in_viewport()
+    # 等待邻近的游戏插图完成懒加载，避免跨页时浏览器取消进行中的请求。
+    page.wait_for_load_state("networkidle")
     choose(page.locator("a.language"))
     page.wait_for_url(home)
     expect(page.locator(section)).to_be_in_viewport()
+    page.wait_for_load_state("networkidle")
     assert not any("/one-take-lab/" in urlsplit(url).path for url in requests)
-    link = page.locator(section + " h2 a")
-    expect(link).to_have_text("三路会合" if mobile else "One Take Lab")
+    link = page.locator('#interests #one-take-lab a[href="/one-take-lab/"]')
+    expect(link).to_have_count(1)
+    expect(link).to_have_accessible_name("one-take lab")
+    umbrella = page.locator('.mast nav a[href="#interests"]')
+    expect(umbrella).to_have_text("兴趣" if mobile else "Interests")
+    expect(umbrella).to_have_attribute("aria-current", "true")
+    if home_only:
+        assert not errors, errors
+        print("OK", home, viewport, "homepage", flush=True)
+        context.close()
+        return
     if mobile:
         choose(link)
     else:
         # 用图上的一点验证点击区域，键盘用户可以直接访问标题链接。
-        drawing = page.locator(section + " svg.take-map")
+        drawing = page.locator(section + ' [data-figure="film"]')
         drawing.scroll_into_view_if_needed()
         box = drawing.bounding_box()
         page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
@@ -123,7 +135,11 @@ def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--base", default="http://127.0.0.1:8000/")
     cli.add_argument("--browser", choices=["chrome", "webkit", "firefox"], default="chrome")
+    cli.add_argument("--home-only", action="store_true", help="只检查兴趣板块和语言切换，不打开播放器")
+    cli.add_argument("--play-muted", action="store_true", help="在静音的 Chrome 中验证播放和换轨")
     args = cli.parse_args()
+    if args.play_muted and (args.browser != "chrome" or args.home_only):
+        cli.error("--play-muted requires a full Chrome run")
     with sync_playwright() as pw:
         if args.browser == "chrome":
             browser = pw.chromium.launch(channel="chrome", args=["--enable-gpu", "--mute-audio"])
@@ -131,7 +147,7 @@ def main():
             browser = getattr(pw, args.browser).launch()
         try:
             for mobile in (False, True):
-                review(browser, args.base, mobile, args.browser == "chrome")
+                review(browser, args.base, mobile, args.play_muted, args.home_only)
         finally:
             browser.close()
 

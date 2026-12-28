@@ -17,6 +17,8 @@
   const mix = (a, b, f) => a + (b - a) * f;
   const fract = v => v - Math.floor(v);
   const still = () => root.classList.contains("still");
+  // 全屏转场（entrances.js）盖住页面时停止绘制，把性能让给转场。
+  const covered = () => root.classList.contains("entering");
   const compact = Math.min(innerWidth, screen.width) < 700 || (navigator.hardwareConcurrency || 4) <= 2;
 
   function randomizer(state) {
@@ -782,7 +784,6 @@
     const always = Boolean(deck) || "eager" in host.dataset;
     let visible = always, lost = false, frameId = 0, last = 0, time = 0, intro = still() ? 1 : 0;
     let width = 0, height = 0, quality = 2, slow = 0, glow = false, colors = [];
-    let pointer = null, touch = 0;
     let rested = -1; // 正在完整显示的页，翻页途中为 -1
 
     function paint() {
@@ -812,7 +813,6 @@
       const paused = still(), dt = paused ? 0 : Math.max(real, 1e-4);
       time += dt;
       intro = paused ? 1 : Math.min(1, intro + dt / 1.7);
-      touch += ((pointer && !paused ? 1 : 0) - touch) * (paused ? 1 : 1 - Math.exp(-7 * dt));
 
       let at = deck ? clamp(deck.scrollLeft / Math.max(1, deck.clientWidth), 0, arts.length - 1) : 0;
       if (paused || Math.abs(at - Math.round(at)) < .004) at = Math.round(at);
@@ -826,7 +826,7 @@
       scene(k).fill(buffers[0], time, dt, boxOf(k, area));
       if (blend) scene(k + 1).fill(buffers[1], time, dt, boxOf(k + 1, area));
 
-      const [A, B] = buffers, hx = pointer?.x ?? -999, hy = pointer?.y ?? -999, REACH = 78;
+      const [A, B] = buffers;
       for (let i = 0; i < n; i++) {
         const j = i * IN, o = i * OUT, s0 = seed[3 * i], s1 = seed[3 * i + 1], s2 = seed[3 * i + 2];
         let x = A[j], y = A[j + 1], alpha = A[j + 3], size = A[j + 4];
@@ -850,15 +850,6 @@
           y += (1 - late) * (24 + 150 * s2) * Math.sin(turn);
           alpha *= .3 + .7 * late;
         }
-        if (touch > .01) {
-          // 粒子在指针周围让开一小圈。
-          const dx = x - hx, dy = y - hy, d = Math.hypot(dx, dy);
-          if (d < REACH && d > .01) {
-            const push = touch * (1 - d / REACH) ** 2;
-            x += 24 * push * dx / d; y += 24 * push * dy / d;
-            size += 1.1 * push;
-          }
-        }
         data[o] = x; data[o + 1] = y; data[o + 2] = size; data[o + 3] = alpha;
         data[o + 4] = r; data[o + 5] = g; data[o + 6] = b;
       }
@@ -868,7 +859,7 @@
 
     function tick(now) {
       frameId = 0;
-      if (!visible || document.hidden) { last = 0; return; }
+      if (!visible || document.hidden || covered()) { last = 0; return; }
       const gap = last ? (now - last) / 1000 : 0;
       last = now;
       draw(Math.min(.05, gap));
@@ -881,7 +872,7 @@
       wake();
     }
     function wake() {
-      if (!frameId && visible && !document.hidden) frameId = requestAnimationFrame(tick);
+      if (!frameId && visible && !document.hidden && !covered()) frameId = requestAnimationFrame(tick);
     }
 
     arts.forEach((art, k) => {
@@ -889,13 +880,8 @@
       slides[k]?.querySelector(".act")?.addEventListener("click", () => { scene(k).act?.(still()); wake(); });
     });
     deck?.addEventListener("scroll", wake, { passive: true });
-    host.addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse") return;
-      const area = canvas.getBoundingClientRect();
-      pointer = { x: e.clientX - area.left, y: e.clientY - area.top };
-    });
-    host.addEventListener("pointerleave", () => { if (pointer) pointer = { x: -999, y: -999 }; });
     addEventListener("motionchange", () => { last = 0; wake(); });
+    addEventListener("entranceend", () => { last = 0; wake(); });
     // 主题切换动画会马上截取新画面，这里同步重画。
     addEventListener("themechange", () => { paint(); if (visible) draw(0); });
     document.addEventListener("visibilitychange", () => { last = 0; wake(); });

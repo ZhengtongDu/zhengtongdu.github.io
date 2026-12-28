@@ -1,30 +1,50 @@
-/* 三路会合：主页入口。三条路线的颜色与作品里的三个人一致 */
-.take { --a: #2f6fdd; --b: #cf6f14; --c: #118c7d; padding-block: 3.5rem 4.5rem; }
-:root[data-theme="dark"] .take { --a: #7fabff; --b: #f5a65a; --c: #48cfba; }
+/* 兴趣：游戏 AI 和 one-take lab 共用一个开头 */
+.interests { padding-top: .5rem; }
+.interests-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.5rem; }
+.interests-head h2 { margin: 0; }
+.interests-head p { color: var(--sub); }
+.interests-head a { font-weight: 600; white-space: nowrap; text-decoration: none; }
+.interests .games h2 { font-size: 1.4rem; }
+.interests .games h2:lang(zh) { font-size: 1.25rem; }
+@media (min-width: 55.01rem) {
+  /* 减去开头的高度，从导航进入时第一屏正好放下 */
+  .interests .games { min-height: calc(100svh - 9.5rem); align-content: start; padding-top: 1.1rem; }
+}
 
-.take-card { position: relative; }
-.take-map { display: block; width: 100%; aspect-ratio: 1000 / 400; }
-.take-map :is(.rooms, .path-line, .trace, .lens, .ring) { fill: none; }
-.take-map .rooms { stroke: var(--line); stroke-width: 1.5; }
-.take-map .route { color: var(--a); }
-.take-map .route:nth-of-type(2) { color: var(--b); }
-.take-map .route:nth-of-type(3) { color: var(--c); }
-.take-map .path-line { stroke: currentColor; stroke-width: 2; opacity: .32; }
-.take-map .trace { stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.take-map .dancer { fill: currentColor; stroke: var(--page); stroke-width: 3; }
-.take-map .lens { stroke: currentColor; stroke-width: 2.5; }
-.take-map .ring { stroke: var(--ink); stroke-width: 2; }
+/* one-take lab。至少占满一屏，带锚点进入时下一节还在屏幕以外，粒子保持胶片的形状 */
+.take {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: calc(100svh - var(--anchor-space));
+  padding-block: 1.5rem 3rem;
+}
+/* 标志的高度是宽度的 0.479 倍。先留出标志和文字的高度，胶片用余下的部分，矮窗口里两者一起收小 */
+.take-card {
+  --logo-width: clamp(250px, min(32vw, 42svh), 380px);
+  --reel: clamp(200px, min(54svh, 100svh - var(--logo-width) * .479 - 14rem), 560px);
+  position: relative;
+}
+/* 粒子横贯整个视口，高度不超出这个图框，文字区始终留白 */
+.reel { height: var(--reel); }
+.still-reel { display: block; width: 100%; height: 100%; object-fit: cover; }
+.js:not(.no-field) .still-reel { display: none; }
 
-.take-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .3rem 3rem; margin-top: 1.4rem; }
+.take-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.2rem 3rem; margin-top: 1.6rem; }
 .take h2 { margin: 0; font-size: clamp(2.3rem, 4.6vw, 3.6rem); line-height: 1.08; }
-.take h2:lang(zh) { font-size: clamp(2rem, 3.9vw, 3rem); line-height: 1.3; }
 .take h2 a { color: var(--ink); text-decoration: none; }
 /* 整块都可以点击 */
 .take h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+/* 粒子胶片横贯视口，链接在图框的高度内同样延伸到两端 */
+.js:not(.no-field) .take h2 a::before {
+  content: ""; position: absolute; top: 0; left: calc(50% - 50vw); z-index: 1; width: 100vw; height: var(--reel);
+}
 .take h2 a:focus-visible { outline: none; }
 .take h2 a:focus-visible::after { outline: 2px solid var(--cool); outline-offset: 8px; border-radius: 4px; }
-.take-line { margin-top: .5rem; max-width: 34em; }
-.take-note { margin-top: .3rem; font-size: .92rem; color: var(--sub); }
+.take-line { margin-top: .75rem; max-width: 36em; }
+/* 按钮和界面语言提示放在一起，宽屏上下排，手机竖屏左右排 */
+.take-go { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.take-note { font-size: .95rem; line-height: 1.4; color: var(--sub); }
 .take-enter {
   display: inline-flex; align-items: center; gap: .55em; min-height: 48px; padding: 0 1.3rem;
   border-radius: 6px; background: var(--ink); color: var(--page); font-weight: 600; white-space: nowrap;
@@ -39,31 +59,61 @@
   html:not(.still) .take-card:hover .take-enter span { transform: translateX(5px); }
 }
 
-/* 导航五项在各种宽度都在，正文收窄到 660px 以下时换成短名称 */
+/* 正文收窄到 660px 以下时，导航换成短名称。更窄时的换行由 projects.css 处理 */
 .mast nav a { white-space: nowrap; }
 .mast nav .short { display: none; }
 @media (max-width: 55rem) {
   .mast nav .long { display: none; }
   .mast nav .short { display: inline; }
-  .take { padding-block: 3rem 3.4rem; }
-  .take-copy { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
-  .take-enter { justify-self: start; }
+  .interests { padding-top: 1.5rem; }
+  .take { padding-block: 1rem 3rem; }
+  .take-card { --reel: clamp(200px, min(48svh, 100svh - var(--logo-width) * .479 - 14rem), 440px); }
 }
-/* 手机上 take.js 换成较窄的一幅，三条路线从起点到终点都在画面里，线条相应加粗 */
-@media (max-width: 38rem) {
-  .take-map { aspect-ratio: 600 / 400; }
-  .take-map .rooms { stroke-width: 2; }
-  .take-map .path-line { stroke-width: 3; }
-  .take-map .trace { stroke-width: 6; }
-  .take-map :is(.lens, .ring) { stroke-width: 3; }
+/* 手机竖屏：标志和间距随屏幕高度略微收放，留出页首、三行介绍和按钮，其余都给胶片 */
+@media (max-width: 35rem) {
+  .take { padding-top: .25rem; }
+  .take-card {
+    --gap: clamp(.75rem, 2.4svh, 1.6rem);
+    --logo-width: clamp(200px, 35svh, 250px);
+    --reel: clamp(180px, 96svh - var(--logo-width) * .479 - 2 * var(--gap) - 14.5rem, 440px);
+  }
+  .take-copy { grid-template-columns: minmax(0, 1fr); row-gap: var(--gap); margin-top: var(--gap); }
+  .take-line { margin-top: .5rem; }
+  .take-line:lang(zh) { line-height: 1.7; }
+  /* 320px 宽时按钮和语言提示仍能排在一行 */
+  .take-go { flex-flow: row wrap; gap: .4rem clamp(.6rem, 3vw, 1rem); }
+  .take-enter { padding-inline: 1.1rem; }
 }
-/* 五项一行放不下时，导航单独占一行，与更窄的屏幕相同 */
-@media (max-width: 37rem) {
-  html:has(.take) { --anchor-space: 6.5rem; }
-  .mast > .wrap { flex-wrap: wrap; row-gap: 0; padding-block: .15rem .25rem; }
-  .mast nav { order: 1; flex: 1 0 100%; justify-content: space-between; }
-  .mast nav a { min-height: 38px; }
-  .mast .language { margin-right: .55rem; }
+/* 手机横屏：标志、介绍和按钮排成一行，胶片占用上方余下的高度 */
+@media (min-width: 35.01rem) and (max-height: 30rem) {
+  .take { align-content: start; padding-block: .25rem 1.5rem; }
+  .take-card {
+    --logo-width: clamp(180px, 24vw, 230px);
+    --reel: clamp(120px, 100svh - 13.4rem, 260px);
+  }
+  .take-copy { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1.5rem; margin-top: .6rem; }
+  .take-copy > div:first-child { display: contents; }
+  .take h2 { width: var(--logo-width); }
+  .take-line { margin-top: 0; }
+}
+/* 窄横屏：三列会把说明挤得很窄，改为左边标志，右边依次是说明和按钮。锚点贴近页首，省下的高度留给胶片 */
+@media (min-width: 35.01rem) and (max-width: 43.75rem) and (max-height: 30rem) {
+  .take { --anchor-space: 4.1rem; padding-top: .125rem; }
+  .take-card {
+    --logo-width: clamp(180px, 30vw, 200px);
+    --reel: clamp(96px, 100svh - var(--anchor-space) - 9.65rem, 260px);
+  }
+  .take-copy { grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1.5rem; margin-top: .25rem; }
+  .take h2 { grid-row: 1 / 3; }
+  .take-line, .take-go { grid-column: 2; }
+  .take-go { flex-flow: row wrap; justify-self: start; gap: .3rem .75rem; }
+}
+/* 这个宽度以下页首更矮 */
+@media (min-width: 35.01rem) and (max-width: 38rem) and (max-height: 30rem) {
+  .take { --anchor-space: 3.6rem; }
 }
 @media (forced-colors: active) { .take-enter { border: 1px solid; } }
-@media print { .take { padding: 10pt 0; } .take-map, .take-enter { display: none; } }
+@media print {
+  .take { display: block; min-height: 0; padding: 10pt 0; }
+  .reel, .take-enter, .interests-head a span { display: none; }
+}

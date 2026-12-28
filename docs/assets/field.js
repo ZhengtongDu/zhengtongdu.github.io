@@ -319,6 +319,147 @@
     };
   }
 
+  /* ---------- 穿过画面的长胶片 ---------- */
+  // 粒子固定在胶片上，胶片沿一条空间曲线前进。长度以胶片的半宽为单位，纵轴向下，深度向远处增大。
+  function film() {
+    const M = 200, STEP = 10, PITCH = 2.9, HOLES = 8, LENS = 5, PIVOT = 9;
+    // 曲线经过的位置：横向按视口半宽，纵向和胶片半宽按图框高度。首尾都在视口以外。
+    const wide = [[-1.25, -.2, .17], [-.42, .1, .29], [.16, -.14, .19], [.62, -.03, .27], [1.45, .04, .44]];
+    const tall = [[-1.4, -.34, .1], [-.15, -.32, .115], [.62, -.17, .15], [.3, .12, .21], [-1.7, .2, .29]];
+    const strip = new Float32Array(N * 6); // 沿片长的位置、横向位置、离开片面的距离、暖色、透明度、粒径增量
+    const raw = new Float32Array((M + 1) * 4); // 曲线上的点和累计长度
+    const rail = new Float32Array((M + 1) * STEP); // 等距的点、片宽方向、法向和受光
+    let count = 0, size = "", focal = 1;
+
+    // 半宽 a、半高 b 的矩形轮廓，r 从 0 到 1 绕行一周。
+    function outline(r, a, b) {
+      let d = r * 4 * (a + b);
+      if (d < 2 * a) return [d - a, -b];
+      d -= 2 * a;
+      if (d < 2 * b) return [a, d - b];
+      d -= 2 * b;
+      return d < 2 * a ? [a - d, b] : [-a, b - d + 2 * a];
+    }
+    const inHole = (x, y) => Math.abs(Math.abs(y) - .8) < .11 &&
+      Math.abs((x / PITCH + .5) * HOLES % 1 - .5) * PITCH / HOLES < .1;
+
+    // 每个画格拍的是同一片空间，取景逐格移动，首尾相接。
+    function build() {
+      const per = N / count;
+      for (let i = 0; i < N; i++) {
+        const id = Math.floor(i / per), part = i / per - id, turn = TAU * id / count;
+        const horizon = .1 * Math.cos(turn) - .05;
+        let x, y, lift = 0, warm = 0, alpha = .8, extra = 0;
+        if (part < .13) { // 两条片边
+          const w = part / .13 * 2;
+          x = (w % 1 - .5) * PITCH; y = w < 1 ? -1 : 1;
+        } else if (part < .4) { // 齿孔
+          const w = (part - .13) / .27 * 2 * HOLES, n = Math.floor(w), [a, b] = outline(w - n, .085, .095);
+          x = (((n >> 1) + .5) / HOLES - .5) * PITCH + a; y = (n % 2 ? .8 : -.8) + b;
+          alpha = .95; extra = .15;
+        } else if (part < .6) { // 画格边框
+          [x, y] = outline((part - .4) / .2, 1.32, .6);
+        } else if (part < .73) { // 被摄的圆，远近和左右随取景改变
+          const r = (.2 - .08 * Math.cos(turn)) * Math.sqrt(random()), a = TAU * random();
+          x = .62 * Math.sin(turn) + r * Math.cos(a); y = horizon + .1 + r * Math.sin(a);
+          warm = 1; alpha = .9;
+        } else if (part < .87) { // 地平线和向灭点汇聚的地面线
+          const n = Math.floor(8 * random());
+          alpha = .5;
+          if (n < 2) {
+            x = 2.6 * (random() - .5); y = horizon;
+          } else {
+            const from = -.4 * Math.sin(turn), span = (n - 4.5) * .95 - from;
+            const reach = Math.min(1, (1.3 - Math.sign(span) * from) / Math.abs(span));
+            const d = reach * (.12 + .88 * random());
+            x = from + span * d; y = horizon - (.6 + horizon) * d;
+          }
+        } else { // 片基上的微粒，避开齿孔
+          do { x = PITCH * (random() - .5); y = 2 * random() - 1; } while (inHole(x, y));
+          lift = .3 * (random() - .5); alpha = .24;
+        }
+        strip.set([id + .5 + x / PITCH, y, lift, warm, alpha, extra], 6 * i);
+      }
+    }
+
+    // 求出这一刻的胶片曲面，返回曲线长度。pan 是机位横移，远近两端朝相反方向移动。
+    function bend(box, t, pan) {
+      const keys = width < 1.7 * box.h ? tall : wide, near = keys[keys.length - 1][2];
+      focal = LENS * near * box.h;
+      const points = keys.map(([x, y, k]) => {
+        const depth = LENS * near / k;
+        return [x * width / (2 * k * box.h) + pan * (depth - PIVOT), y / k, depth];
+      });
+      // Catmull-Rom 曲线
+      for (let j = 0; j <= M; j++) {
+        const q = j / M * (points.length - 1), g = Math.min(Math.floor(q), points.length - 2), f = q - g;
+        const b = points[g], c = points[g + 1], a = points[g - 1] || b, d = points[g + 2] || c, o = 4 * j;
+        for (let m = 0; m < 3; m++) {
+          raw[o + m] = b[m] + .5 * f * (c[m] - a[m] + f * (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]
+            + f * (3 * (b[m] - c[m]) + d[m] - a[m])));
+        }
+        raw[o + 3] = j ? raw[o - 1] + Math.hypot(raw[o] - raw[o - 4], raw[o + 1] - raw[o - 3], raw[o + 2] - raw[o - 2]) : 0;
+      }
+      // 按弧长重新取点，画格沿途不会被拉长。
+      const length = raw[4 * M + 3];
+      for (let j = 0, m = 0; j <= M; j++) {
+        const goal = length * j / M;
+        while (m < M - 1 && raw[4 * m + 7] < goal) m++;
+        const f = (goal - raw[4 * m + 3]) / (raw[4 * m + 7] - raw[4 * m + 3]);
+        for (let n = 0; n < 3; n++) rail[STEP * j + n] = raw[4 * m + n] + f * (raw[4 * m + 4 + n] - raw[4 * m + n]);
+      }
+      for (let j = 0; j <= M; j++) {
+        const o = STEP * j, p = STEP * Math.max(0, j - 1), n = STEP * Math.min(M, j + 1);
+        let tx = rail[n] - rail[p], ty = rail[n + 1] - rail[p + 1], tz = rail[n + 2] - rail[p + 2];
+        const l = Math.hypot(tx, ty, tz);
+        tx /= l; ty /= l; tz /= l;
+        // 片宽方向取与切线垂直的向上方向，再绕切线缓缓扭转。
+        const up = Math.hypot(tx, tz), wx = ty * tx / up, wy = (ty * ty - 1) / up, wz = ty * tz / up;
+        const nx = ty * wz - tz * wy, ny = tz * wx - tx * wz, nz = tx * wy - ty * wx;
+        const roll = .42 * Math.sin(6 * j / M - .3 * t), c = Math.cos(roll), s = Math.sin(roll);
+        rail[o + 3] = wx * c + nx * s; rail[o + 4] = wy * c + ny * s; rail[o + 5] = wz * c + nz * s;
+        rail[o + 6] = nx * c - wx * s; rail[o + 7] = ny * c - wy * s; rail[o + 8] = nz * c - wz * s;
+        // 光从左上方照来，转折处自然变暗。
+        rail[o + 9] = .3 + .7 * Math.abs(.45 * rail[o + 6] + .35 * rail[o + 7] + .82 * rail[o + 8]);
+      }
+      return length;
+    }
+    const mix = (o, f, m) => rail[o + m] + f * (rail[o + STEP + m] - rail[o + m]);
+
+    // 滚动会带动机位和走片。暂停时 dt 为 0，画面停在原处。
+    let drift = 0;
+    return {
+      act() {},
+      fill(out, t, dt, box) {
+        drift += (clamp((box.y - .45 * innerHeight) / innerHeight, -1, 1) - drift) * (1 - Math.exp(-dt * 6));
+        const length = bend(box, t, .035 * Math.sin(.21 * t) + .03 * drift);
+        // 尺寸改变后重新确定画格数，保持画格的宽高比。
+        const now = width + "x" + Math.round(box.h);
+        if (now !== size) {
+          size = now;
+          const fit = clamp(Math.round(length / PITCH), 5, 14);
+          if (fit !== count) { count = fit; build(); }
+        }
+        const shift = .2 * t - .6 * drift;
+        for (let i = 0; i < N; i++) {
+          const q = 6 * i;
+          let u = (strip[q] + shift) % count;
+          if (u < 0) u += count;
+          const s = u / count, j = Math.min(M - 1, Math.floor(s * M)), f = s * M - j, o = STEP * j;
+          const v = strip[q + 1], lift = strip[q + 2], warm = strip[q + 3];
+          const depth = mix(o, f, 2) + v * mix(o, f, 5) + lift * mix(o, f, 8), k = focal / depth;
+          const near = clamp((LENS / depth - .3) / .7), light = mix(o, f, 9);
+          put(out, i,
+            box.x + k * (mix(o, f, 0) + v * mix(o, f, 3) + lift * mix(o, f, 6)),
+            box.y + k * (mix(o, f, 1) + v * mix(o, f, 4) + lift * mix(o, f, 7)),
+            warm + (1 - warm) * (.06 + .42 * (1 - light)),
+            strip[q + 4] * light * (.65 + .35 * near) * smooth(Math.min(s, 1 - s) / .03),
+            1.25 + .85 * near + strip[q + 5]);
+        }
+      }
+    };
+  }
+
   /* ---------- Two strands beside the timeline ---------- */
   function strands(stage) {
     const entries = [...document.querySelectorAll(".studies li")];
@@ -344,7 +485,7 @@
     };
   }
 
-  const makers = { hopf, ulam, quantifiers, corner, none, strands };
+  const makers = { hopf, ulam, quantifiers, corner, none, film, strands };
   const views = stages.map(() => ({ pan: 0, tilt: 0 }));
   let paused = root.classList.contains("still");
   let frame = 0;
@@ -470,7 +611,9 @@
     time += dt;
     intro = paused ? 1 : Math.min(1, intro + dt / 2);
     const goal = target();
-    position += (goal - position) * (paused ? 1 : 1 - Math.exp(-real * 7));
+    // 页面载入期间直接取目标位置，带锚点进入时不会先闪过前面各节的图形。
+    const direct = paused || document.readyState !== "complete";
+    position += (goal - position) * (direct ? 1 : 1 - Math.exp(-real * 7));
     if (Math.abs(goal - position) < .0005) position = goal;
     const shown = paused ? Math.round(position) : position;
     const k = Math.min(stages.length - 1, Math.floor(shown)), blend = shown - k;

@@ -1,0 +1,86 @@
+/* one-take lab 的标志，以及三个项目的入场转场 */
+
+/* ---------- 标志 ----------
+   整个名称是一条没有断点的线，从镜头 o 出发，折返到第二行，写到 b 为止。
+   第二行开头的摄影机停在同一条线上，把线当作轨道，镜头对着 lab。 */
+.logo-take { --take-rig: #2a5bd0; --take-rec: #d0341c; width: min(100%, var(--logo-width, clamp(250px, 32vw, 380px))); }
+:root[data-theme="dark"] .logo-take { --take-rig: #8fb8ff; --take-rec: #ff6b5e; }
+.logo-take .line { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.logo-take .rig { fill: var(--take-rig); }
+.logo-take .beam { fill: var(--take-rig); opacity: .16; }
+.logo-take .rec { fill: var(--take-rec); }
+@media (forced-colors: active) {
+  .logo-take .rig, .logo-take .rec { fill: currentColor; }
+  .logo-take .beam { display: none; }
+}
+
+/* ---------- 转场 ----------
+   颜色都写成六位十六进制，entrances.js 会读取。
+   g0 至 g3 与常驻粒子的四档色调对应，fig 是人物，shade 是逆光剪影，end 是收尾时铺满的颜色 */
+.entrance-spire {
+  --bg: #f8f3ea; --end: #f8f3ea; --fig: #1d2b3d; --shade: #1d2b3d; --foe: #33475f; --flash: #cc3f12;
+  --g0: #3f5c7e; --g1: #08807a; --g2: #bd6a00; --g3: #cc3f12;
+}
+.entrance-balatro {
+  --bg: #fbf4ee; --end: #fbf4ee; --fig: #2a2340; --shade: #2a2340; --foe: #3b2a78; --flash: #b27a00;
+  --g0: #57506e; --g1: #5a42bd; --g2: #c51f41; --g3: #b27a00;
+}
+.entrance-take {
+  --bg: #fafaf6; --end: #fafaf6; --fig: #152f40; --shade: #152f40; --foe: #152f40; --flash: #a86a00;
+  --g0: #5d7188; --g1: #2a5bd0; --g2: #d0341c; --g3: #a86a00;
+}
+:root[data-theme="dark"] .entrance-spire {
+  --bg: #0c1420; --end: #0c1420; --fig: #e6edf5; --shade: #101828; --foe: #2b4566; --flash: #fff1cf;
+  --g0: #6d90bd; --g1: #46dcc4; --g2: #ffbf5e; --g3: #ff7a45;
+}
+:root[data-theme="dark"] .entrance-balatro {
+  --bg: #1a1224; --end: #1a1224; --fig: #f1e6cf; --shade: #2a2340; --foe: #3b2a78; --flash: #fff1cf;
+  --g0: #f1e6cf; --g1: #a493ff; --g2: #ff5b74; --g3: #ffcf57;
+}
+:root[data-theme="dark"] .entrance-take {
+  --bg: #101b21; --end: #0b1015; --fig: #eef4f4; --shade: #101b21; --foe: #eef4f4; --flash: #fff1d8;
+  --g0: #6f86a6; --g1: #8fb8ff; --g2: #ff6b5e; --g3: #ffd9a0;
+}
+
+.entrance {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: entrance-open .24s ease-out;
+}
+.entrance:focus { outline: none; }
+.entrance::backdrop { background: none; }
+.entrance canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.entrance-skip {
+  position: absolute;
+  right: calc(1.1rem + env(safe-area-inset-right));
+  bottom: calc(1.1rem + env(safe-area-inset-bottom));
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 38%, transparent);
+  border-radius: 999px;
+}
+@media (hover: hover) { .entrance-skip:hover { color: var(--bg); background: var(--ink); } }
+/* 演完或跳过之后只剩收尾的底色，等浏览器换页 */
+.entrance-done { background: var(--end); }
+.entrance-done canvas { opacity: 0; transition: opacity .16s; }
+.entrance-done .entrance-skip { visibility: hidden; }
+@keyframes entrance-open { from { opacity: 0; } }
+@media print { .entrance { display: none; } }

@@ -22,7 +22,7 @@ One WebGL canvas (`docs/assets/field.js`, no dependencies) covers the page. Its 
 | Scientific computing | r^(2/3) sin(2θ/3) on an L-shaped domain, interpolated on a uniform mesh and on a mesh graded toward the corner with exponent 2.1. Linear elements need an exponent above 3/2 for the full rate in the energy norm. |
 | Publications | No particles. C moves back and forth. A circle of violet light follows the pointer over IMO 2008 Problem 6 and reveals the auxiliary construction inside it (`site.js`). |
 | Game AI | The page canvas rests. Two canvases of their own draw a spire and a fan of cards (`game-field.js`). |
-| One Take Lab | Three pairs of circles and camera outlines converge in the hall. The SVG animation in `take.js` pauses off screen and follows the page motion control. |
+| one-take lab | A strip of film twists across the viewport. Particles draw the frames, sprocket holes and the moving subject. On narrow screens the strip loops back into view. |
 | Education | Two strands beside the timeline. |
 
 To add a figure, write a function in `field.js` that fills positions, tones, opacities and sizes, then name it in the `data-figure` attribute of a stage. The pause button in the header freezes the particles, and reduced motion starts the page paused. Without JavaScript or WebGL the text and links remain. `docs/assets/motion.js` handles the theme and playback controls on every page, plus the name and benchmark dots on the homepage.
@@ -43,7 +43,15 @@ The interactive figure follows the formal construction in [Appendix A of Genesis
 
 Run `node --test tests/geometry.test.cjs` to check the tangencies, both incircles, the common external tangents and the auxiliary points over the range of the figure.
 
-## Game AI
+## Interests
+
+[Interests](https://zhengtongdu.com/#interests) and [兴趣](https://zhengtongdu.com/zh/#interests) share a navigation item for Game AI and one-take lab. Each section also has a direct link. The drawings move on their own and keep their shape under the pointer.
+
+The three project links start a full-screen transition in `docs/assets/entrances.js`. A traveler lights a beacon, five cards turn over, or a single line follows a camera and becomes the one-take lab logo. The destination comes from the link. Skip or Escape goes there immediately. Paused motion, the system reduced-motion setting and ordinary modified clicks keep the native link behavior. The project lists and logos work without scripts.
+
+Use `python tests/entrances.py --base http://127.0.0.1:8000/` to exercise the desktop and touch entrances, skipping and history. Use `--games-only` to avoid loading the study. The one-take lab logo in both homepages shares its paths with `LINE`, `RIG` and `BEAM` in `entrances.js`.
+
+### Game AI
 
 [Game AI](https://zhengtongdu.com/#projects) opens in English. [游戏 AI](https://zhengtongdu.com/zh/#projects) and both Chinese project pages live under `/zh/`. The language switch keeps readers in the same project.
 
@@ -60,13 +68,13 @@ The link previews are the elements `#alphaspire` and `#alphabalatro` in `preview
 
 To test the local preview with Playwright for Python and Chromium installed, run `python tests/projects.py`. Use `--browser webkit`, `--browser firefox` or `--browser chrome --no-webgl` to check other configurations. Pass `--base https://zhengtongdu.com/` to test the published site.
 
-## One Take Lab
+### one-take lab
 
-[One Take Lab](https://zhengtongdu.com/#one-take-lab) and [三路会合](https://zhengtongdu.com/zh/#one-take-lab) lead to [the interactive study](https://zhengtongdu.com/one-take-lab/). Its Chinese interface uses WebGL 2. The model and synchronized recordings load only when the study opens. Select a dancer or camera to hear the corresponding version. The full view plays the instrumental track.
+The [English](https://zhengtongdu.com/#one-take-lab) and [Chinese](https://zhengtongdu.com/zh/#one-take-lab) introductions lead to [one-take lab](https://zhengtongdu.com/one-take-lab/), a place to explore camera movement and blocking in 3D. The study uses WebGL 2 and a Chinese interface. The model and synchronized recordings load only when the study opens. Playback starts on request.
 
-`docs/one-take-lab/` is the output of the separate One Take Lab project. Generate a release with `npm ci` and `ONE_TAKE_SCORE_DIR="$CLIPS" npm run pages` in that project's `web/` directory. The build verifies four synchronized 60.125-second clips by digest. Publish the contents of `dist-pages/` together, preserving the relative paths and removing outdated files within this directory. The homepage uses a separate SVG and requires no media from that build.
+`docs/one-take-lab/` is the output of the separate one-take lab project. Generate a release with `npm ci` and `ONE_TAKE_SCORE_DIR="$CLIPS" npm run pages` in that project's `web/` directory. The build verifies four synchronized 60.125-second clips by digest. Publish the contents of `dist-pages/` together, preserving the relative paths and removing outdated files within this directory. The homepage draws its own film strip and requires no media from that build.
 
-With the local preview running, use `python tests/one_take.py` for Chrome or `python tests/one_take.py --browser webkit` for WebKit. Pass `--base https://zhengtongdu.com/` to check both homepage languages, the player, camera changes and the return links on the live site.
+With the local preview running, use `python tests/one_take.py` for Chrome or `python tests/one_take.py --browser webkit` for WebKit. Both leave the study paused. Use `--home-only` to check navigation without requesting any media. The optional `--play-muted` check uses both Chrome's audio mute and a zero-gain audio output.
 
 ## Typesetting
 

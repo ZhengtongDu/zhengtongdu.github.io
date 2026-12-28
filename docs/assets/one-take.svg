@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 1200 490" fill="none">
+  <!-- 无脚本或无 WebGL 时的静帧。片边、齿孔和画格都由同一条中心线描出，颜色在明暗主题下都清楚 -->
+  <defs>
+    <path id="c" d="M-60 150C200 40 360 90 560 220S960 420 1260 250"/>
+    <linearGradient id="tint" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="0">
+      <stop stop-color="#1f9c90" stop-opacity=".55"/>
+      <stop offset=".25" stop-color="#1f9c90"/>
+      <stop offset=".52" stop-color="#4a7fc0" stop-opacity=".7"/>
+      <stop offset=".82" stop-color="#1f9c90"/>
+      <stop offset="1" stop-color="#4a7fc0"/>
+    </linearGradient>
+    <mask id="base" maskUnits="userSpaceOnUse" x="-100" y="-120" width="1400" height="700">
+      <use href="#c" stroke="#fff" stroke-width="180"/>
+      <use href="#c" stroke="#000" stroke-width="164" stroke-dasharray="14 17"/>
+      <use href="#c" stroke="#fff" stroke-width="132"/>
+    </mask>
+    <mask id="edges" maskUnits="userSpaceOnUse" x="-100" y="-120" width="1400" height="700">
+      <use href="#c" stroke="#fff" stroke-width="180"/>
+      <use href="#c" stroke="#000" stroke-width="175"/>
+    </mask>
+    <mask id="holes" maskUnits="userSpaceOnUse" x="-100" y="-120" width="1400" height="700">
+      <use href="#c" stroke="#fff" stroke-width="164" stroke-dasharray="14 17"/>
+      <use href="#c" stroke="#000" stroke-width="132"/>
+    </mask>
+    <mask id="frames" maskUnits="userSpaceOnUse" x="-100" y="-120" width="1400" height="700">
+      <use href="#c" stroke="#fff" stroke-width="116" stroke-dasharray="236 12"/>
+      <use href="#c" stroke="#000" stroke-width="111" stroke-dasharray="231 17" stroke-dashoffset="-2.5"/>
+    </mask>
+  </defs>
+  <g fill="url(#tint)">
+    <path d="M-100-120H1300V580H-100z" mask="url(#base)" opacity=".2"/>
+    <path d="M-100-120H1300V580H-100z" mask="url(#edges)"/>
+    <path d="M-100-120H1300V580H-100z" mask="url(#holes)" opacity=".85"/>
+    <path d="M-100-120H1300V580H-100z" mask="url(#frames)"/>
+  </g>
+  <g stroke="#4a7fc0" stroke-width="1.6" stroke-opacity=".75">
+    <path transform="translate(52 112) rotate(-15)" d="M-104-2H104M0-2-90 48M0-2-30 48M0-2 30 48M0-2 90 48"/>
+    <path transform="translate(297 100) rotate(12)" d="M-104 2H104M-30 2-100 48M-30 2-48 48M-30 2 10 48M-30 2 80 48"/>
+    <path transform="translate(523 197) rotate(31)" d="M-100 8H100M-34 8-98 48M-34 8-50 48M-34 8 8 48M-34 8 76 48"/>
+    <path transform="translate(741 315) rotate(22)" d="M-104 14H104M0 14-86 48M0 14-28 48M0 14 28 48M0 14 86 48"/>
+    <path transform="translate(985 346) rotate(-6)" d="M-104 8H104M34 8-76 48M34 8-8 48M34 8 50 48M34 8 98 48"/>
+  </g>
+  <g fill="#e0683c">
+    <circle cx="52" cy="103" r="11"/>
+    <circle cx="350" cy="106" r="15"/>
+    <circle cx="566" cy="218" r="21"/>
+    <circle cx="741" cy="315" r="28"/>
+    <circle cx="929" cy="347" r="21"/>
+  </g>
+</svg>

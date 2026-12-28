@@ -7,7 +7,7 @@
   const toggle = figure.querySelector(".toggle");
   const reset = figure.querySelector(".reset");
   const lang = document.querySelector(".language");
-  const anchors = new Set(["#publications", "#research", "#projects", "#alphaspire", "#alphabalatro",
+  const anchors = new Set(["#publications", "#research", "#interests", "#projects", "#alphaspire", "#alphabalatro",
     "#one-take-lab", "#education", "#construction", "#example", "#profile"]);
   const languageTarget = lang.getAttribute("href");
   const proof = document.querySelector(".proof-note");
@@ -38,7 +38,9 @@
   }
   updateLanguageLink();
   window.addEventListener("hashchange", updateLanguageLink);
-  // 手动滚动到项目板块时，语言链接也指向对应位置。
+  // 手动滚动到兴趣板块时，语言链接也指向对应位置。
+  const mast = document.querySelector(".mast");
+  const interests = document.getElementById("interests");
   const games = document.getElementById("projects");
   const balatro = document.getElementById("alphabalatro");
   const take = document.getElementById("one-take-lab");
@@ -46,7 +48,11 @@
     const middle = innerHeight / 2;
     const box = games.getBoundingClientRect();
     const lab = take.getBoundingClientRect();
-    if (box.top <= middle && box.bottom > middle) {
+    const start = interests.getBoundingClientRect().top;
+    // 兴趣的标题还完整露在页首下方时，回到整个板块的开头。
+    if (start <= middle && start >= mast.getBoundingClientRect().bottom) {
+      lang.setAttribute("href", languageTarget + "#interests");
+    } else if (box.top <= middle && box.bottom > middle) {
       const second = balatro.getBoundingClientRect();
       const stacked = second.top > document.getElementById("alphaspire").getBoundingClientRect().top + 1;
       const target = stacked && second.top <= middle ? "#alphabalatro" : "#projects";
