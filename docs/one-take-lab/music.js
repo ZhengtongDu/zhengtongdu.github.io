@@ -64,6 +64,12 @@ export function installMusic(id, container, t) {
   function synchronize(time, playing, speed, force = false) {
     current = { time, playing, speed };
     status();
+    // 录音结束后只让动画时钟继续走。返回歌曲范围时再同步一次，不在无声片尾反复定位。
+    if (time >= cue.end) {
+      if (!audio.paused) audio.pause();
+      nextCheck = 0;
+      return;
+    }
     if (failed || denied || window.labHasReference?.() || muted) {
       if (!audio.paused) audio.pause();
       return;
@@ -76,16 +82,15 @@ export function installMusic(id, container, t) {
       if (Math.abs(drift) > (force ? 0.025 : 0.15)) audio.currentTime = Math.min(time, audio.duration);
       nextCheck = now + 400;
     }
-    if (playing && !pending && audio.paused && time < cue.end) {
+    if (playing && !pending && audio.paused) {
       pending = audio.play().catch(error => {
-        if (error.name === 'AbortError' && (!current.playing || muted || window.labHasReference?.())) return;
+        if (error.name === 'AbortError' && (!current.playing || current.time >= cue.end || muted || window.labHasReference?.())) return;
         if (error.name === 'NotAllowedError' || error.name === 'AbortError') denied = true;
         else failed = true;
         console.warn('Music playback interrupted', error.name);
         status();
       }).finally(() => { pending = null; });
     }
-    if (time >= cue.end && !audio.paused) audio.pause();
   }
 
   function refresh() {
