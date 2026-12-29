@@ -44,7 +44,9 @@ def review(browser, base, mobile, muted_playback, home_only):
     expect(page.locator(section)).to_be_in_viewport()
     page.wait_for_load_state("networkidle")
     assert not any("/one-take-lab/" in urlsplit(url).path for url in requests)
-    link = page.locator('#interests #one-take-lab a[href="/one-take-lab/"]')
+    lang = "zh" if mobile else "en"
+    gallery = urljoin(base, "one-take-lab/")
+    link = page.locator('#interests #one-take-lab a[href^="/one-take-lab/"]')
     expect(link).to_have_count(1)
     expect(link).to_have_accessible_name("one-take lab")
     umbrella = page.locator('.mast nav a[href="#interests"]')
@@ -63,7 +65,54 @@ def review(browser, base, mobile, muted_playback, home_only):
         drawing.scroll_into_view_if_needed()
         box = drawing.bounding_box()
         page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-    page.wait_for_url(urljoin(base, "one-take-lab/"))
+    page.wait_for_url(gallery + ("?lang=zh" if mobile else ""))
+    expect(page.locator("html")).to_have_attribute("lang", "zh-CN" if mobile else "en")
+    expect(page.locator(".gallery-title a")).to_have_count(3)
+    assert not any(urlsplit(req).path.endswith((".mp3", ".bin")) for req in requests)
+
+    def open_film(study, title):
+        entry = page.locator('.gallery-title a[href*="/' + study + '/"]')
+        expect(entry).to_have_text(title)
+        choose(page.locator('[data-lab-credits="' + study + '"]'))
+        details = page.locator("#lab-credits[open]")
+        expect(details.locator("h3")).to_have_text(title)
+        expect(details.locator('a[href^="mailto:zhengtongdu@zju.edu.cn"]')).to_have_count(1)
+        assert details.locator('a[target="_blank"]').count() >= 3
+        choose(details.locator("button"))
+        choose(entry)
+        page.wait_for_url(gallery + study + "/?lang=" + lang)
+        page.wait_for_function("() => window.labClock && window.labLOD?.active > 0", timeout=60000)
+        expect(page.locator(".lab-name h1")).to_have_text(title)
+        assert page.evaluate("() => !window.labClock().playing && window.labLOD.active <= window.labLOD.full")
+        choose(page.locator({"pocari":"#drawer-open", "wall":"#config", "love":"#settings"}[study]))
+        expect(page.locator(".lab-geometry b")).to_be_visible()
+        assert page.locator(".lab-geometry span").inner_text().startswith("动态 LOD" if mobile else "Dynamic LOD")
+        page.keyboard.press("Escape")
+        expect(page.locator(".lab-geometry")).to_be_hidden()
+        choose(page.locator("button[data-lab-credits]"))
+        expect(details.locator("h3")).to_have_text(title)
+        removal = details.locator(".lab-mail").get_attribute("href")
+        assert removal.startswith("mailto:zhengtongdu@zju.edu.cn?subject=") and study + "%2F" in removal
+        choose(details.locator("button"))
+        initial = page.evaluate("window.labClock()")
+        for language in (["en", "zh"] if mobile else ["zh", "en"]):
+            choose(page.locator('[data-lab-language="' + language + '"]'))
+            expect(page.locator("html")).to_have_attribute("lang", "zh-CN" if language == "zh" else "en")
+            assert page.evaluate("window.labClock()") == initial
+
+    def return_to_gallery():
+        choose(page.locator(".lab-name a.lab-brand"))
+        page.wait_for_url(gallery + "?lang=" + lang)
+        expect(page.locator(".gallery-title a")).to_have_count(3)
+
+    for slug, title in [("wall", "The Writing’s on the Wall"), ("love", "Love")]:
+        open_film(slug, title)
+        expect(page.locator("#lab-sound")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".lab-cue button")).to_be_visible()
+        assert page.evaluate("() => document.getElementById('lab-audio').paused")
+        return_to_gallery()
+
+    open_film("pocari", "ポカリ青ダンス 魂の叫び")
     page.locator("#notice[hidden], #notice-retry:not([hidden])").first.wait_for(state="attached", timeout=120000)
     expect(page.locator("#notice")).to_be_hidden()
 
@@ -122,6 +171,7 @@ def review(browser, base, mobile, muted_playback, home_only):
     for ext, count in [(".mp3", 4), (".bin", 2)]:
         matching = {path: n for path, n in files.items() if path.endswith(ext)}
         assert len(matching) == count and set(matching.values()) == {1}, matching
+    return_to_gallery()
     choose(page.locator("a.home"))
     page.wait_for_url(home)
     expect(page.locator(section)).to_be_in_viewport()

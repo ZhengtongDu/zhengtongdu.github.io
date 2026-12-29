@@ -70,11 +70,19 @@ To test the local preview with Playwright for Python and Chromium installed, run
 
 ### one-take lab
 
-The [English](https://zhengtongdu.com/#one-take-lab) and [Chinese](https://zhengtongdu.com/zh/#one-take-lab) introductions lead to [one-take lab](https://zhengtongdu.com/one-take-lab/), a place to explore camera movement and blocking in 3D. The study uses WebGL 2 and a Chinese interface. Playback starts on request.
+The [English](https://zhengtongdu.com/#one-take-lab) and [Chinese](https://zhengtongdu.com/zh/#one-take-lab) introductions lead to [One Take Lab](https://zhengtongdu.com/one-take-lab/). The gallery and three interactive 3D studies default to English. The Chinese homepage opens the gallery in Chinese. The language buttons update the interface without restarting playback. Each study requires WebGL 2. Playback starts on request.
 
-Activating the link starts the film transition and loads the study in a full-size, inert frame. The animation runs in a worker on browsers that support OffscreenCanvas. When the iris closes or the visitor skips the animation, the address changes to `/one-take-lab/` and the same frame becomes interactive. It shows the first shot if ready, or the study's existing progress indicator while the model finishes loading. Visiting or scrolling through the homepage does not request any study files. Direct links, refresh and reduced motion open the standalone study.
+Activating the link starts the film transition and loads the gallery in a full-size, inert frame. The animation runs in a worker on browsers that support OffscreenCanvas. When the iris closes or the visitor skips the animation, the same frame becomes interactive. Visiting or scrolling through the homepage does not request gallery files. Opening a film loads its models and media in the top-level page. Direct links, refresh and reduced motion work independently of the transition.
 
-`docs/one-take-lab/` is the output of the separate one-take lab project. Generate a release with `npm ci` and `ONE_TAKE_SCORE_DIR="$CLIPS" npm run pages` in that project's `web/` directory. The build verifies four synchronized 60.125-second clips by digest. Publish the contents of `dist-pages/` together, preserving the relative paths and removing outdated files within this directory. The homepage draws its own film strip and requires no media from that build.
+| Study | Interactive controls | Geometry |
+| --- | --- | --- |
+| [ポカリ青ダンス 魂の叫び](https://zhengtongdu.com/one-take-lab/pocari/) | Follow a dancer, switch among three camera feeds and four synchronized tracks, edit a path | Five levels for character meshes |
+| [The Writing’s on the Wall](https://zhengtongdu.com/one-take-lab/wall/) | Inspect 28 viewpoints, isolate a layer or compare a local file | Three levels for the set, performers and camera rigs |
+| [Love](https://zhengtongdu.com/one-take-lab/love/) | Trace a reflection or move a mirror | Three levels for geometry seen directly and in mirrors |
+
+`docs/one-take-lab/` contains the release built by the separate One Take Lab project. Run `npm ci` in each study directory. Run `npm run models` followed by `ONE_TAKE_SCORE_DIR="$CLIPS" npm run pages` in `src/routes/`, and `npm run build` in `src/wall/` and `src/love/`. From the project root, `node assemble.mjs` collects the gallery, common controls, studies and verified audio files into `release/one-take-lab/`. Publish that directory as a unit. Keep raw recordings, local comparison files and research exports outside the website.
+
+The credits on each card and in each player link to the source film, list the creators and provide an email link for removal requests. The album recordings for the OK Go studies retain their original tempo. Their entry points are specific to these studies. The local comparison tool pauses the soundtrack until the visitor removes the file. The official videos are external links.
 
 With the local preview running, use `python tests/one_take.py` for Chrome or `python tests/one_take.py --browser webkit` for WebKit. Both leave the study paused. Use `--home-only` to check navigation without requesting any media. The optional `--play-muted` check uses both Chrome's audio mute and a zero-gain audio output.
 

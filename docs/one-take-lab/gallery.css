@@ -1,0 +1,687 @@
+/* 仅供主页使用，全部规则以 gallery 命名。 */
+
+.gallery {
+  --pad: clamp(20px, 3.3vw, 72px);
+  --side: var(--pad);
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: var(--lab-font);
+  font-size: 1rem;
+  line-height: 1.5;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.gallery-header,
+.gallery-stage,
+.gallery-footer,
+.gallery-stage * {
+  box-sizing: border-box;
+}
+
+.gallery-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 四角取景标记，标题与画面共用 */
+.gallery-marks {
+  --c: var(--lab-accent);
+  --m: 24px;
+  --w: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--m) var(--w),
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--w) var(--m),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--m) var(--w),
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--w) var(--m),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--m) var(--w),
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--w) var(--m),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--m) var(--w),
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--w) var(--m);
+  background-repeat: no-repeat;
+}
+
+.gallery-glyph {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+
+/* 页头 */
+.gallery-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 0 var(--side);
+}
+
+.gallery-header .lab-brand {
+  margin-right: auto;
+}
+
+.gallery-header .lab-languages {
+  margin-right: -0.5rem;
+}
+
+.gallery-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--lab-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.gallery-home:hover {
+  color: var(--lab-ink);
+}
+
+@media (max-width: 599px) {
+  .gallery-home-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 359px) {
+  .gallery-header .lab-brand {
+    gap: 0.45rem;
+    font-size: 0.9375rem;
+  }
+
+  .gallery-header .lab-brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (min-width: 600px) {
+  .gallery-header {
+    gap: 20px;
+  }
+}
+
+/* 舞台，窄屏为单列 */
+.gallery-stage {
+  position: relative;
+  flex: 1 0 auto;
+  width: 100%;
+  padding: 20px var(--side) 40px;
+}
+
+.gallery-opening {
+  position: relative;
+  z-index: 1;
+}
+
+.gallery-headline {
+  margin: 0;
+  font-size: clamp(2.7rem, 14.4vw, 6.5rem);
+  font-weight: 640;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.gallery-headline-lead {
+  display: block;
+}
+
+.gallery-headline-shot {
+  --m: 0.2em;
+  --w: max(2px, 0.028em);
+  display: inline-block;
+  margin: 0.05em 0 0 -0.12em;
+  padding: 0.06em 0.14em 0.1em 0.12em;
+}
+
+.gallery:lang(zh) .gallery-headline {
+  font-size: clamp(3rem, 17.5vw, 7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.gallery:lang(zh) .gallery-headline-lead {
+  display: inline;
+}
+
+.gallery:lang(zh) .gallery-headline-shot {
+  margin: 0 0 0 -0.12em;
+  padding: 0.02em 0.12em 0.05em;
+}
+
+.gallery-intro {
+  max-width: 34rem;
+  margin: 18px 0 0;
+  color: var(--lab-ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.gallery:lang(zh) .gallery-intro {
+  line-height: 1.7;
+}
+
+.gallery-studies {
+  display: grid;
+  gap: 44px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-study {
+  position: relative;
+  min-width: 0;
+}
+
+/* 画面。静止时为紧凑取景，选中后镜头后退，原取景框留在画面里 */
+.gallery-frame {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--lab-surface);
+  aspect-ratio: var(--ratio);
+}
+
+.gallery-picture {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--s));
+  transform-origin: var(--ox) var(--oy);
+  transition: transform 1000ms cubic-bezier(0.22, 0.7, 0.12, 1);
+}
+
+.gallery-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--px) 50%;
+}
+
+.gallery-shot {
+  --crop: calc(1 - 1 / var(--s));
+  position: absolute;
+  top: calc(var(--oy) * var(--crop));
+  right: calc((100% - var(--ox)) * var(--crop));
+  bottom: calc((100% - var(--oy)) * var(--crop));
+  left: calc(var(--ox) * var(--crop));
+  box-shadow: 0 0 0 100vmax rgb(15 25 35 / 0.46);
+}
+
+.gallery-study:hover .gallery-picture,
+.gallery-study:focus-within .gallery-picture,
+.gallery-study.is-current .gallery-picture {
+  transform: none;
+}
+
+.gallery-study-routes {
+  --ratio: 4 / 3;
+  --s: 1.17;
+  --ox: 50%;
+  --oy: 55%;
+  --px: 51%;
+}
+
+.gallery-study-wall {
+  --ratio: 1 / 1;
+  --s: 1.16;
+  --ox: 50%;
+  --oy: 48%;
+  --px: 50%;
+}
+
+.gallery-study-love {
+  --ratio: 4 / 5;
+  --s: 1.27;
+  --ox: 50%;
+  --oy: 44%;
+  --px: 51.6%;
+}
+
+/* 场记行与文字 */
+.gallery-slate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(var(--lab-line), var(--lab-line)) 0 50% / 100% 1px no-repeat;
+  color: var(--lab-muted);
+  font-family: var(--lab-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.gallery-stage.has-path .gallery-slate {
+  background: none;
+}
+
+.gallery-slate > span {
+  padding: 6px 10px 6px 0;
+  background: var(--lab-bg);
+}
+
+.gallery-slate > span:last-child {
+  padding: 6px 0 6px 10px;
+}
+
+.gallery-study.is-current .gallery-slate,
+.gallery-study:hover .gallery-slate {
+  color: var(--lab-ink);
+}
+
+.gallery-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.gallery-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 链接热区覆盖整件作品 */
+.gallery-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.gallery-title [lang="ja"] {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic",
+    "Noto Sans JP", "Noto Sans CJK JP", "Meiryo", sans-serif;
+  font-size: 0.94em;
+  font-weight: 700;
+  letter-spacing: 0;
+  word-break: keep-all;
+}
+
+.gallery-enter {
+  margin-top: 0.22em;
+  color: var(--lab-muted);
+  transition: transform 300ms ease, color 200ms ease;
+}
+
+.gallery-study:hover .gallery-enter,
+.gallery-study:focus-within .gallery-enter {
+  color: var(--lab-accent);
+  transform: translateX(3px);
+}
+
+.gallery-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.gallery-origin button {
+  position: relative;
+  z-index: 4;
+  padding: 6px 0;
+  border: 0;
+  margin: -4px 0;
+  font: inherit;
+  color: var(--lab-muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--lab-line);
+  text-underline-offset: 3px;
+  background: none;
+}
+
+.gallery-origin button:hover, .gallery-origin button:focus-visible {
+  color: var(--lab-ink);
+  text-decoration-color: var(--lab-accent);
+}
+
+.gallery-about {
+  max-width: 36rem;
+  margin: 6px 0 0;
+  color: var(--lab-muted);
+  font-size: 0.9688rem;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.gallery:lang(zh) .gallery-about {
+  line-height: 1.65;
+}
+
+/* 连续机位线 */
+.gallery-track {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.gallery-track-front {
+  z-index: 2;
+}
+
+.has-path .gallery-track {
+  visibility: visible;
+}
+
+.gallery-track path {
+  fill: none;
+}
+
+.gallery-track-line {
+  stroke: var(--lab-line);
+  stroke-width: 1.5;
+}
+
+.gallery-track-taken {
+  stroke: var(--lab-accent);
+  stroke-width: 2;
+}
+
+.gallery-track .gallery-camera {
+  fill: var(--lab-accent);
+  stroke: var(--lab-bg);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* 页脚 */
+.gallery-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  min-height: 60px;
+  padding: 0 var(--side) 8px;
+  color: var(--lab-muted);
+  font-size: 0.875rem;
+}
+
+.gallery-colophon {
+  margin: 0;
+}
+
+.gallery-credits {
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lab-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--lab-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+
+.gallery-credits:hover {
+  text-decoration-color: var(--lab-accent);
+}
+
+/* 键盘焦点 */
+.gallery-home:focus-visible,
+.gallery-credits:focus-visible {
+  outline: 2px solid var(--lab-accent);
+  outline-offset: 3px;
+}
+
+.gallery-title a:focus-visible {
+  outline: none;
+}
+
+.gallery-title a:focus-visible::after {
+  outline: 2px solid var(--lab-accent);
+  outline-offset: 6px;
+}
+
+/* 平板与竖向窗口，左右交错 */
+@media (min-width: 640px) and (min-height: 501px) {
+  .gallery {
+    --side: max(44px, calc(50% - 500px));
+  }
+
+  .gallery-stage {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+
+  .gallery-studies {
+    gap: 56px;
+    margin-top: 48px;
+  }
+
+  .gallery-study {
+    width: 76%;
+  }
+
+  .gallery-study-routes {
+    --ratio: 1200 / 630;
+  }
+
+  .gallery-study-wall {
+    width: 62%;
+    justify-self: end;
+  }
+
+  .gallery-study-love {
+    width: 58%;
+  }
+
+  .gallery-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* 桌面。三件作品同屏，机位线自左下升到右上 */
+@media (min-width: 960px) and (min-height: 501px) and (min-aspect-ratio: 6/5) {
+  .gallery {
+    --u: max(9.6px, min(1vw, 1.6vh));
+    --side: max(var(--pad), calc(50% - 54 * var(--u)));
+  }
+
+  .gallery-header {
+    min-height: 72px;
+  }
+
+  .gallery-stage {
+    display: grid;
+    grid-template-columns:
+      calc(36 * var(--u)) calc(25.5 * var(--u)) calc(24 * var(--u));
+    grid-template-rows: auto 1fr;
+    justify-content: space-between;
+    padding-top: 4px;
+    padding-bottom: 8px;
+  }
+
+  .gallery-opening {
+    grid-area: 1 / 1 / 2 / 3;
+    padding-bottom: 14px;
+  }
+
+  .gallery-headline {
+    font-size: calc(7.7 * var(--u));
+    line-height: 0.88;
+  }
+
+  .gallery:lang(zh) .gallery-headline {
+    font-size: calc(7.9 * var(--u));
+  }
+
+  .gallery-intro {
+    max-width: calc(35 * var(--u));
+    margin-top: calc(1.1 * var(--u));
+    font-size: clamp(1rem, calc(1.2 * var(--u)), 1.3rem);
+  }
+
+  .gallery-studies {
+    display: contents;
+  }
+
+  .gallery-study {
+    width: auto;
+  }
+
+  .gallery-study-routes {
+    --s: 1.3;
+    --ox: 47%;
+    --oy: 66%;
+    grid-area: 2 / 1 / 3 / 2;
+    align-self: end;
+  }
+
+  .gallery-study-wall {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: end;
+    justify-self: stretch;
+    margin: calc(9 * var(--u)) 0 calc(4.5 * var(--u));
+  }
+
+  .gallery-study-love {
+    --ratio: 10 / 13;
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: start;
+  }
+
+  .gallery-title {
+    font-size: clamp(1.25rem, calc(1.72 * var(--u)), 2rem);
+  }
+
+  .gallery-about {
+    font-size: clamp(0.9375rem, calc(1.06 * var(--u)), 1.15rem);
+  }
+}
+
+/* 横握手机等低矮窗口，三件并排 */
+@media (min-width: 540px) and (max-height: 500px) and (orientation: landscape) {
+  .gallery-header {
+    min-height: 52px;
+  }
+
+  .gallery-stage {
+    padding-top: 4px;
+    padding-bottom: 24px;
+  }
+
+  .gallery-opening {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+  }
+
+  .gallery-headline,
+  .gallery:lang(zh) .gallery-headline {
+    font-size: clamp(1.6rem, 4.6vw, 2.5rem);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .gallery-headline-lead {
+    display: inline;
+  }
+
+  .gallery-headline-shot,
+  .gallery:lang(zh) .gallery-headline-shot {
+    margin: 0;
+  }
+
+  .gallery-intro {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .gallery-studies {
+    grid-template-columns: minmax(0, 1.905fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin-top: 12px;
+  }
+
+  .gallery-frame {
+    display: inline-block;
+    width: auto;
+    height: min(44vh, 19vw);
+    max-width: 100%;
+    vertical-align: top;
+  }
+
+  .gallery-study-routes {
+    --ratio: 1200 / 630;
+    margin-top: 24px;
+  }
+
+  .gallery-study-wall {
+    margin-top: 14px;
+  }
+
+  .gallery-study-love {
+    --ratio: 10 / 13;
+  }
+
+  .gallery-title {
+    font-size: 1.125rem;
+  }
+
+  .gallery-about {
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-picture,
+  .gallery-enter {
+    transition: none;
+  }
+}

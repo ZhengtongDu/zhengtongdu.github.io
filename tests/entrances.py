@@ -47,6 +47,8 @@ def check(browser, args, zh):
         page.wait_for_timeout(320)
         link = item.get_by_role("link", name=title, exact=True)
         destination = urljoin(args.base if name == "take" else root, slug + "/")
+        if name == "take" and zh:
+            destination += "?lang=zh"
         assert link.evaluate("el=>el.href") == destination
         drawing = item.locator(region)
         box = drawing.bounding_box()
@@ -90,7 +92,8 @@ def check(browser, args, zh):
                 expect(scene).to_be_visible()
                 assert page.url == before
                 if parallel:
-                    assert len([p for p in requests if p.endswith(".bin")]) == 2, requests
+                    assert any(p.endswith("gallery.js") for p in requests), requests
+                    assert not any(p.endswith((".bin", ".mp3")) for p in requests), requests
                 else:
                     assert not navs, navs
             elif mode == "keyboard":
@@ -117,20 +120,34 @@ def check(browser, args, zh):
             else:
                 player = page.main_frame
                 expect(page.locator("iframe")).to_have_count(0)
-            expect(player.locator("#notice")).to_have_attribute("hidden", "", timeout=60000)
-            expect(player.locator("button.sound")).to_have_attribute("data-track", "")
-            expect(player.locator(".clock")).to_have_text("00:00.00")
-            expect(player.locator("button.play")).to_be_in_viewport()
+            expect(player.locator(".gallery-title a")).to_have_count(3)
+            expect(player.locator("html")).to_have_attribute("lang", "zh-CN" if zh else "en")
+            expect(player.locator(".gallery-title a").first).to_be_in_viewport()
+            assert player.locator(".gallery-title a").all_text_contents() == [
+                "ポカリ青ダンス 魂の叫び", "The Writing’s on the Wall", "Love"
+            ]
             assert page.title() == player.title()
             assert player.locator("a.home").evaluate("a=>a.href") == root + "#one-take-lab"
-            for suffix, count in [(".bin", 2), (".mp3", 4)]:
-                counts = Counter(path for path in requests if path.endswith(suffix))
-                assert len(counts) == count and set(counts.values()) == {1}, counts
+            assert not any(p.endswith((".bin", ".mp3")) for p in requests), requests
+            counts = Counter(path for path in requests if "/covers/" in path)
+            assert len(counts) == 3 and set(counts.values()) == {1}, counts
             if parallel:
-                page.keyboard.press("t")
-                expect(player.locator("body")).to_have_attribute("data-mode", "triptych")
+                player.locator('[data-lab-credits="pocari"]').click()
+                expect(player.locator("#lab-credits[open] h3")).to_have_text("ポカリ青ダンス 魂の叫び")
                 page.keyboard.press("Escape")
+                expect(player.locator("#lab-credits")).to_be_hidden()
                 expect(visible).to_be_visible()
+                if mode != "full":
+                    language = "en" if zh else "zh"
+                    player.locator('[data-lab-language="' + language + '"]').click()
+                    expect(page).to_have_url(urljoin(args.base, "one-take-lab/?lang=" + language))
+                    assert page.title() == player.title()
+                    assert player.locator("a.home").evaluate("a=>a.href") == urljoin(
+                        args.base, ("zh/" if language == "zh" else "") + "#one-take-lab"
+                    )
+                    for entry in player.locator(".gallery-title a").all():
+                        assert entry.evaluate("a=>a.target === '_top' && a.href.endsWith('?lang=" + language + "')")
+                    player.locator('[data-lab-language="' + ("zh" if zh else "en") + '"]').click()
         else:
             assert not requests, requests
             expect(page.locator(".pager .count")).to_have_text("1 / 5")
@@ -147,8 +164,8 @@ def check(browser, args, zh):
             page.go_forward(wait_until="commit")
             expect(page).to_have_url(destination)
             reopened = page.frame_locator(".lab-player iframe.loaded")
-            expect(reopened.locator("#notice")).to_have_attribute("hidden", "", timeout=60000)
-            expect(reopened.locator(".clock")).to_have_text("00:00.00")
+            expect(reopened.locator(".gallery-title a")).to_have_count(3)
+            expect(reopened.locator("html")).to_have_attribute("lang", "zh-CN" if zh else "en")
             back = reopened.locator("a.home")
             expect(back).to_have_attribute("target", "_top")
             if touch:

@@ -1,0 +1,95 @@
+/* One Take Lab 共用样式，供主页与三个工作台引用。只含变量、字体、品牌与语言切换。 */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("./archivo.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --lab-bg: #0f1923;
+  --lab-surface: #182531;
+  --lab-ink: #f3ebdc;
+  --lab-muted: #b7b0a2;
+  --lab-line: #4d5d68;
+  --lab-accent: #ff6a3d;
+  --lab-font: "Archivo", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --lab-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas,
+    "DejaVu Sans Mono", monospace;
+}
+
+.lab-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--lab-ink);
+  font-family: var(--lab-font);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lab-brand-mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke-width: 2;
+}
+
+.lab-brand-frame {
+  stroke: currentColor;
+}
+
+.lab-brand-take {
+  stroke: var(--lab-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.lab-languages {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lab-languages button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--lab-muted);
+  font-family: var(--lab-font);
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lab-languages button:hover,
+.lab-languages button[aria-pressed="true"] {
+  color: var(--lab-ink);
+}
+
+.lab-languages button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-color: var(--lab-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+
+.lab-brand:focus-visible,
+.lab-languages button:focus-visible {
+  outline: 2px solid var(--lab-accent);
+  outline-offset: 2px;
+}

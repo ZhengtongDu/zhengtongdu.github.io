@@ -16,7 +16,7 @@
   const projects = [
     { host: "#alphaspire", link: "h3 a", name: "AlphaSpire", look: "entrance-spire", scene: climb },
     { host: "#alphabalatro", link: "h3 a", name: "AlphaBalatro", look: "entrance-balatro", scene: river },
-    { host: "#one-take-lab", link: 'a[href="/one-take-lab/"]', name: "one-take lab", look: "entrance-take", scene: take }
+    { host: "#one-take-lab", link: 'a[href^="/one-take-lab/"]', name: "one-take lab", look: "entrance-take", scene: take }
   ];
   if (!worker && (typeof HTMLDialogElement !== "function" || !projects.some(p => document.querySelector(p.host)))) return;
 
@@ -1081,11 +1081,10 @@
   const homeTitle = document.title;
   const homeBase = document.baseURI;
 
-  // 只在点按时打开同源研究室。让播放器从一开始就用全屏尺寸计算机位。
-  // 转场结束后保留同一份页面，慢网下也能继续当前的传输和进度显示。
+  // 进入时只预载作品目录。选定作品后由顶层页面加载对应的三维场景。
   function prepareLab(box, href) {
     const player = document.createElement("iframe");
-    player.title = "one-take lab";
+    player.title = zh ? "一镜到底研究室" : "One Take Lab";
     player.inert = true;
     player.src = href;
     const opening = document.createElement("p");
@@ -1099,11 +1098,15 @@
     player.addEventListener("load", () => {
       const doc = player.contentDocument;
       if (!doc || doc.URL === "about:blank") return;
-      const back = doc.querySelector("a.home");
-      if (back) {
-        back.href = new URL("#one-take-lab", homeBase).href;
-        back.target = "_top";
-      }
+      doc.defaultView.addEventListener("lab-language", event => {
+        if (player.inert || !history.state?.oneTakeLab || !["en", "zh"].includes(event.detail)) return;
+        const url = new URL(location.href);
+        url.searchParams.set("lang", event.detail);
+        history.replaceState(history.state, "", url);
+        document.title = doc.title;
+        player.title = event.detail === "zh" ? "一镜到底研究室" : "One Take Lab";
+        box.setAttribute("aria-label", player.title);
+      });
       opening.remove();
       player.classList.add("loaded");
       if (!player.inert) {
@@ -1160,7 +1163,8 @@
   }
 
   function enter(project, link, restoring = false) {
-    const href = link.href, box = document.createElement("dialog"), events = new AbortController();
+    const href = restoring && project.scene === take ? location.href : link.href;
+    const box = document.createElement("dialog"), events = new AbortController();
     const mine = session = { box, events, stage: null, guard: 0, left: false };
     const listen = (target, type, run, options) => target.addEventListener(type, run, { signal: events.signal, ...options });
 
@@ -1264,7 +1268,7 @@
     enter(hit.project, hit.link);
   });
 
-  // 后退时释放研究室的资源。再次前进时保留主页语言，直接打开播放器。
+  // 后退时释放目录资源。再次前进时从地址恢复访客选择的语言。
   addEventListener("popstate", event => {
     if (event.state?.oneTakeLab) {
       if (!session?.player) {
@@ -1272,14 +1276,6 @@
         enter(lab, document.querySelector(lab.host).querySelector(lab.link), true);
       }
     } else {
-      // 同页后退不会自动询问播放器。沿用研究室的离开检查，保护未保存的机位。
-      const lab = session?.left && session.player?.contentDocument?.defaultView;
-      if (lab && !lab.dispatchEvent(new Event("beforeunload", { cancelable: true }))) {
-        if (!confirm(zh ? "机位路线尚未保存。仍要返回主页吗？" : "Your camera routes have unsaved changes. Leave the lab?")) {
-          history.forward();
-          return;
-        }
-      }
       clear();
     }
   });

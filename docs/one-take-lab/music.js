@@ -1,0 +1,138 @@
+import { films } from './credits.js';
+
+// 两首专辑录音保持原速。输入文件已经按 24 fps 时间轴补入前后静音。
+const timing = { wall: { frame: 229, end: 219.98 }, love: { frame: 219, end: 237.295 } };
+
+export function installMusic(id, container, t) {
+  const cue = timing[id];
+  const audio = document.createElement('audio');
+  audio.preload = 'none';
+  audio.id = 'lab-audio';
+  audio.src = './audio.mp3';
+  audio.hidden = true;
+  audio.preservesPitch = true;
+  document.body.append(audio);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'lab-sound';
+  toggle.dataset.labUi = '';
+  toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/>' +
+    '<path class="lab-wave" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="lab-cross" d="m16 9 6 6m0-6-6 6"/></svg>';
+  container.prepend(toggle);
+  const cueBox = document.createElement('div');
+  cueBox.className = 'lab-cue';
+  cueBox.dataset.labUi = '';
+  const jump = document.createElement('button');
+  jump.type = 'button';
+  const fallback = document.createElement('a');
+  fallback.href = films[id].video;
+  fallback.target = '_blank';
+  fallback.rel = 'noopener noreferrer';
+  cueBox.append(jump, fallback);
+  document.querySelector(id === 'wall' ? '#big' : '#arena').append(cueBox);
+  // 操作音乐按钮时不移动三维机位。
+  for (const event of ['pointerdown', 'mousedown', 'click', 'dblclick']) cueBox.addEventListener(event, e => e.stopPropagation());
+  let muted = false, failed = false, denied = false, pending = null;
+  let lastStatus = '', nextCheck = 0;
+  let current = window.labClock?.() || {time: 0, playing: false, speed: 1};
+
+  function status(force = false) {
+    const local = window.labHasReference?.() || false;
+    const show = Math.max(0, Math.ceil(cue.frame / 24 - current.time));
+    const tail = current.time >= cue.end;
+    const value = [local, failed, denied, muted, show, tail].join('/');
+    if (!force && value === lastStatus) return;
+    lastStatus = value;
+    toggle.disabled = local || failed;
+    toggle.setAttribute('aria-pressed', String(!muted && !local && !failed && !denied));
+    toggle.title = local ? t('Using local media', '使用本地文件的声音') :
+      failed ? t('Audio unavailable', '音频不可用') :
+      (denied || muted) ? t('Enable music', '打开音乐') : t('Mute music', '关闭音乐');
+    toggle.setAttribute('aria-label', toggle.title);
+    if (!toggle.disabled) toggle.title += ' · Q';
+    cueBox.hidden = local || muted || (!failed && !denied && !show && !tail);
+    fallback.hidden = !failed;
+    jump.hidden = failed;
+    if (failed) fallback.textContent = t('Audio unavailable · Original video ↗', '音频不可用 · 观看原片 ↗');
+    if (denied) jump.textContent = t('♪ Enable music', '♪ 打开音乐');
+    else if (tail) jump.textContent = t('♪ Replay from music', '♪ 从音乐开头重播');
+    else jump.textContent = t('♪ Music in ' + show + 's · Skip ›', '♪ ' + show + ' 秒后响起 · 跳过片头 ›');
+    jump.title = denied ? toggle.title : t('Play from the start of the song', '从音乐开头播放');
+  }
+
+  function synchronize(time, playing, speed, force = false) {
+    current = { time, playing, speed };
+    status();
+    if (failed || denied || window.labHasReference?.() || muted) {
+      if (!audio.paused) audio.pause();
+      return;
+    }
+    if (!playing && !audio.paused) audio.pause();
+    if (audio.playbackRate !== speed) audio.playbackRate = speed;
+    const now = performance.now();
+    if (audio.readyState > 0 && (force || (!audio.seeking && now >= nextCheck))) {
+      const drift = time - audio.currentTime;
+      if (Math.abs(drift) > (force ? 0.025 : 0.15)) audio.currentTime = Math.min(time, audio.duration);
+      nextCheck = now + 400;
+    }
+    if (playing && !pending && audio.paused && time < cue.end) {
+      pending = audio.play().catch(error => {
+        if (error.name === 'AbortError' && (!current.playing || muted || window.labHasReference?.())) return;
+        if (error.name === 'NotAllowedError' || error.name === 'AbortError') denied = true;
+        else failed = true;
+        console.warn('Music playback interrupted', error.name);
+        status();
+      }).finally(() => { pending = null; });
+    }
+    if (time >= cue.end && !audio.paused) audio.pause();
+  }
+
+  function refresh() {
+    const { time, playing, speed } = window.labClock?.() || current;
+    synchronize(time, playing, speed, true);
+  }
+  // 以浏览器当前播放的采样时间驱动画面，静音和无声片尾沿用各自的动画时钟。
+  window.labMusicTime = () => {
+    if (failed || denied || muted || window.labHasReference?.() || audio.paused || audio.seeking ||
+        audio.readyState < 2 || current.time >= cue.end || Math.abs(audio.currentTime - current.time) > 0.65) return null;
+    return audio.currentTime;
+  };
+  function enable() {
+    muted = false;
+    denied = false;
+    refresh();
+  }
+  audio.addEventListener('loadedmetadata', refresh);
+  audio.addEventListener('playing', () => {
+    if (Math.abs(current.time - audio.currentTime) > 0.4) refresh();
+  });
+  audio.addEventListener('error', () => {
+    failed = true;
+    console.error('Audio unavailable', audio.error?.message);
+    status();
+  });
+  toggle.addEventListener('click', () => {
+    if (muted || denied) return enable();
+    muted = true;
+    refresh();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.key.toLowerCase() !== 'q') return;
+    if (event.target.matches('input, select, textarea, [contenteditable]') || document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    toggle.click();
+  });
+  jump.addEventListener('click', () => {
+    if (denied) return enable();
+    const seek = document.getElementById('seek');
+    seek.value = String(cue.frame);
+    seek.dispatchEvent(new Event('input', {bubbles:true}));
+    if (!window.labClock().playing) document.getElementById('play').click();
+    document.getElementById('play').focus({preventScroll:true});
+  });
+  window.addEventListener('lab-language', () => status(true));
+  window.addEventListener('pagehide', () => audio.pause());
+  window.labSync = synchronize;
+  refresh();
+}
