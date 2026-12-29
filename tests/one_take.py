@@ -136,6 +136,16 @@ def review(browser, base, mobile, muted_playback, home_only):
     expect(sound).to_have_attribute("data-state", "on", timeout=60000)
     expect(sound).to_have_attribute("data-wanted", "mix")
     expect(sound).to_have_attribute("data-track", "")
+    def selected_audio():
+        return [urlsplit(req).path.rsplit("/", 1)[1].split("-")[0] for req in requests if urlsplit(req).path.endswith(".mp3")]
+
+    assert selected_audio() == ["mix"], selected_audio()
+    assert page.evaluate("""() => {
+        const entries = performance.getEntriesByType('resource');
+        const model = entries.filter(item => item.name.endsWith('.bin'));
+        const mix = entries.find(item => item.name.includes('/audio/mix-'));
+        return model.length === 2 && mix && model.every(item => item.responseEnd <= mix.startTime);
+    }""")
     expect(cast).to_have_count(4)
     for item in [play, sound, *cast.all()]:
         expect(item).to_be_in_viewport(ratio=1)
@@ -147,11 +157,13 @@ def review(browser, base, mobile, muted_playback, home_only):
 
     def verify(track):
         expect(sound).to_have_attribute("data-wanted", track)
+        expect(sound).to_have_attribute("data-state", "on", timeout=60000)
         expect(sound).to_have_attribute("data-track", track if muted_playback else "")
 
     for index, track in [(1, "A"), (2, "B"), (3, "C"), (0, "mix")]:
         choose(cast.nth(index))
         verify(track)
+        assert selected_audio() == ["mix", "A", "B", "C"][:index + 1 if index else 4], selected_audio()
     page.keyboard.press("t")
     for index, track in enumerate("ABC"):
         choose(page.locator(".film:visible .gate").nth(index))
