@@ -94,8 +94,11 @@ export function installMusic(id, container, t) {
   }
   // 以浏览器当前播放的采样时间驱动画面，静音和无声片尾沿用各自的动画时钟。
   window.labMusicTime = () => {
-    if (failed || denied || muted || window.labHasReference?.() || audio.paused || audio.seeking ||
-        audio.readyState < 2 || current.time >= cue.end || Math.abs(audio.currentTime - current.time) > 0.65) return null;
+    if (failed || denied || muted || window.labHasReference?.() || audio.paused ||
+        current.time >= cue.end || audio.readyState === 0) return null;
+    // 浏览器换速或定位时，等当前音频帧可用再前进，避免先播动画又把歌曲拖向前面。
+    if (audio.seeking || audio.readyState === 1) return current.time;
+    if (Math.abs(audio.currentTime - current.time) > .65) return null;
     return audio.currentTime;
   };
   function enable() {

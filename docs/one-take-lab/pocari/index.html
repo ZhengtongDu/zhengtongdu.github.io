@@ -9,8 +9,12 @@
   <meta name="description" content="Follow any of three dancers and three camera operators through one minute of continuous choreography.">
   <meta name="theme-color" content="#0f1923">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index-xg7yClb3.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C1OPo4lI.css">
+  <script type="module" crossorigin src="./assets/index-BQObZIuD.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-Bn41rbyO.js">
+  <link rel="modulepreload" crossorigin href="./assets/study-fetch-BRXVtxQ1.js">
+  <link rel="modulepreload" crossorigin href="./assets/levels-D6pDKD9S.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-B4HdrSBQ.css">
+  <script type="module" async crossorigin="anonymous" fetchpriority="high" src="./assets/study-fetch-BRXVtxQ1.js"></script>
   <link rel="canonical" href="https://zhengtongdu.com/one-take-lab/pocari/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ポカリ青ダンス 魂の叫び · One Take Lab">
@@ -19,7 +23,7 @@
   <meta property="og:image" content="https://zhengtongdu.com/one-take-lab/pocari/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Three dancers dressed in blue, orange and green meet in the hall.">
+  <meta property="og:image:alt" content="Three students lead a group dance with arms raised in a sunlit hall.">
   <link rel="stylesheet" href="../shared.css">
   <link rel="stylesheet" href="../studio.css">
   <meta name="twitter:card" content="summary_large_image">
@@ -54,6 +58,28 @@
         <div class="drawer-part">
           <h3>显示</h3>
           <div class="switches" id="show"></div>
+        </div>
+        <div class="drawer-part" id="watch-part" hidden>
+          <h3><label for="watch">跟随人物</label></h3>
+          <select id="watch">
+            <option value="">返回主舞</option>
+            <option value="student-a">A · 实验室同学</option>
+            <option value="student-b1">B · 左侧同学</option>
+            <option value="student-b2">B · 右侧同学</option>
+            <option value="student-c">C · 图书馆同学</option>
+            <option value="teacher-a">A · 实验室老师</option>
+            <option value="teacher-b">B · 走廊老师</option>
+            <option value="teacher-c">C · 图书馆老师</option>
+            <option value="brass">A · 小号</option>
+            <option value="sign">A · 手牌</option>
+            <option value="umbrella">B · 雨伞</option>
+            <option value="clap">B · 鼓掌</option>
+            <option value="poms">C · 花球</option>
+            <option value="lead-a">01 · 主舞近景</option>
+            <option value="lead-b">02 · 主舞近景</option>
+            <option value="lead-c">03 · 主舞近景</option>
+          </select>
+          <p class="fine">WASD 移动镜头，按 0 回到全景。</p>
         </div>
         <div class="drawer-part" id="routes-part">
           <h3>动线</h3>
@@ -93,6 +119,7 @@
       <div class="stage-view">
         <div class="stage-input" id="stage"></div>
         <div class="stage-marks" id="marks"></div>
+        <button type="button" id="watch-back" hidden><span></span><b aria-hidden="true">×</b></button>
         <div class="stage-corners" aria-hidden="true"></div>
       </div>
     </section>
@@ -116,7 +143,7 @@
       <div><dt>← →</dt><dd>逐帧，加 Shift 移动一秒</dd></div>
       <div><dt>Home End</dt><dd>回到开头或结尾</dd></div>
       <div><dt>[ ]</dt><dd>减速或加速</dd></div>
-      <div><dt>L</dt><dd>循环开关</dd></div>
+      <div><dt>L</dt><dd>切换循环，默认在片尾暂停</dd></div>
       <div id="help-sound" hidden><dt>Q</dt><dd>静音或打开声音</dd></div>
       <div id="help-sections" hidden><dt>G H J</dt><dd>全段、后一段、衔接处，播放时再按 J 停在衔接帧</dd></div>
       <div id="help-joins" hidden><dt></dt><dd></dd></div>
@@ -124,7 +151,8 @@
 
     <h3>观看</h3>
     <dl>
-      <div><dt>S T R</dt><dd>片场、三屏、改拍</dd></div>
+      <div><dt>W A S D</dt><dd>向前、向左、向后、向右移动片场镜头</dd></div>
+      <div><dt>X T R</dt><dd>片场、三屏、改拍</dd></div>
       <div><dt>1 至 5</dt><dd>单机看 A 至 E</dd></div>
       <div><dt>V</dt><dd>切换顶视与原来的视角</dd></div>
       <div id="help-follow" hidden><dt>0</dt><dd>回到自动跟随六人</dd></div>

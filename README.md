@@ -77,12 +77,16 @@ Activating the link starts the film transition and loads the gallery in a full-s
 | Study | Interactive controls | Geometry |
 | --- | --- | --- |
 | [ポカリ青ダンス 魂の叫び](https://zhengtongdu.com/one-take-lab/pocari/) | Follow a dancer, switch among three camera feeds and four synchronized tracks, edit a path | Five levels for character meshes |
-| [The Writing’s on the Wall](https://zhengtongdu.com/one-take-lab/wall/) | Inspect 28 viewpoints, isolate a layer or compare a local file | Three levels for the set, performers and camera rigs |
+| [The Writing’s on the Wall](https://zhengtongdu.com/one-take-lab/wall/) | Track four performers through 28 viewpoints, isolate a layer or change the camera path | Three levels for the set, performers and camera rigs |
 | [Love](https://zhengtongdu.com/one-take-lab/love/) | Trace a reflection or move a mirror | Three levels for geometry seen directly and in mirrors |
 
-`docs/one-take-lab/` contains the release built by the separate One Take Lab project. Run `npm ci` in each study directory. Run `npm run models` followed by `ONE_TAKE_SCORE_DIR="$CLIPS" npm run pages` in `src/routes/`, and `npm run build` in `src/wall/` and `src/love/`. From the project root, `node assemble.mjs` collects the gallery, common controls, studies and verified audio files into `release/one-take-lab/`. Publish that directory as a unit. Keep raw recordings, local comparison files and research exports outside the website.
+Use W, A, S and D to explore the set in each study. A full run stops on the last frame. Play starts another run. In the school study, select a student or teacher to follow their route after the groups meet. For example, [follow a student at 29 seconds](https://zhengtongdu.com/one-take-lab/pocari/?watch=student-b1&t=29).
 
-The credits on each card and in each player link to the source film, list the creators and provide an email link for removal requests. The album recordings for the OK Go studies retain their original tempo. Their entry points are specific to these studies. The local comparison tool pauses the soundtrack until the visitor removes the file. The official videos are external links.
+The studies sample lighting from a baked 3D grid. During playback, the size of each object on screen and the current frame rate guide how much geometry to draw. High quality increases the rendering resolution when paused. The two OK Go studies use projected proportions from public previews. Physical dimensions and movements between those frames are estimates.
+
+`docs/one-take-lab/` contains the release built by the separate One Take Lab project. Run `npm ci` in each study directory. Run `npm run models` followed by `ONE_TAKE_SCORE_DIR="$PWD/../../clips" npm run pages` in `src/routes/`, and `npm run build` in `src/wall/` and `src/love/`. From the project root, `node assemble.mjs` collects the gallery, common controls, studies and verified audio files into `release/one-take-lab/`. Publish that directory as a unit. Keep raw recordings, local comparison files and research exports outside the website.
+
+Compare pauses playback and opens the corresponding YouTube video in a new tab. The credits on each card and in each player list the creators, sources and email link for removal requests. The OK Go tracks retain their album tempo and use entry points chosen for these studies. In The Writing’s on the Wall, Display → Local file allows a visitor to synchronize their own recording. The soundtrack pauses until the visitor removes that file.
 
 With the local preview running, use `python tests/one_take.py` for Chrome or `python tests/one_take.py --browser webkit` for WebKit. Both leave the study paused. Use `--home-only` to check navigation without requesting any media. The optional `--play-muted` check uses both Chrome's audio mute and a zero-gain audio output.
 

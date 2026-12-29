@@ -1,4 +1,5 @@
 import argparse
+import re
 from collections import Counter
 from urllib.parse import urljoin, urlsplit
 
@@ -71,6 +72,8 @@ def review(browser, base, mobile, muted_playback, home_only):
     assert not any(urlsplit(req).path.endswith((".mp3", ".bin")) for req in requests)
 
     def open_film(study, title):
+        video = {"pocari": "0_7cHOdS-wg", "wall": "m86ae_e_ptU", "love": "gz9BRl7DVSM"}[study]
+        source = "https://www.youtube.com/watch?v=" + video
         entry = page.locator('.gallery-title a[href*="/' + study + '/"]')
         expect(entry).to_have_text(title)
         choose(page.locator('[data-lab-credits="' + study + '"]'))
@@ -78,11 +81,17 @@ def review(browser, base, mobile, muted_playback, home_only):
         expect(details.locator("h3")).to_have_text(title)
         expect(details.locator('a[href^="mailto:zhengtongdu@zju.edu.cn"]')).to_have_count(1)
         assert details.locator('a[target="_blank"]').count() >= 3
+        expect(details.locator(".lab-sources a").first).to_have_attribute("href", source)
         choose(details.locator("button"))
         choose(entry)
         page.wait_for_url(gallery + study + "/?lang=" + lang)
         page.wait_for_function("() => window.labClock && window.labLOD?.active > 0", timeout=60000)
         expect(page.locator(".lab-name h1")).to_have_text(title)
+        compare = page.locator("header a#compare")
+        expect(compare).to_be_visible()
+        expect(compare).to_have_attribute("href", source)
+        expect(compare).to_have_attribute("target", "_blank")
+        expect(compare).to_have_accessible_name(re.compile("YouTube"))
         assert page.evaluate("() => !window.labClock().playing && window.labLOD.active <= window.labLOD.full")
         choose(page.locator({"pocari":"#drawer-open", "wall":"#config", "love":"#settings"}[study]))
         expect(page.locator(".lab-geometry b")).to_be_visible()
@@ -110,11 +119,16 @@ def review(browser, base, mobile, muted_playback, home_only):
         expect(page.locator("#lab-sound")).to_have_attribute("aria-pressed", "true")
         expect(page.locator(".lab-cue button")).to_be_visible()
         assert page.evaluate("() => document.getElementById('lab-audio').paused")
+        page.keyboard.press("w")
+        page.wait_for_function("() => (window.studio?.status.mode ?? window.study().view) === 'stage'")
+        assert page.evaluate("() => !window.labClock().playing && document.getElementById('lab-audio').paused")
         return_to_gallery()
 
     open_film("pocari", "ポカリ青ダンス 魂の叫び")
     page.locator("#notice[hidden], #notice-retry:not([hidden])").first.wait_for(state="attached", timeout=120000)
     expect(page.locator("#notice")).to_be_hidden()
+    assert page.evaluate("() => !window.labClock().loop")
+    expect(page.locator('#watch option[value="student-b1"]')).to_have_count(1)
 
     sound = page.locator("button.sound")
     play = page.locator("button.play")

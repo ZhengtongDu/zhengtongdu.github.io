@@ -2,7 +2,7 @@ export const films = {
   pocari: {
     number: '01', title: 'ポカリ青ダンス 魂の叫び', year: 2019,
     original: 'Pocari Sweat · Otsuka Pharmaceutical',
-    video: 'https://www.bilibili.com/video/BV1vb41137R5/?p=3',
+    video: 'https://www.youtube.com/watch?v=0_7cHOdS-wg',
     rows: [
       ['Director', '导演', 'Koichi Iguchi', '井口弘一'],
       ['Choreography', '编舞', 'Tomohiko Tsujimoto', '辻本知彦'],
@@ -13,6 +13,7 @@ export const films = {
       ['Arrangement', '编曲', 'Ryohei Sataka', '佐高陵平'],
     ],
     links: [
+      ['Watch on Bilibili', '在哔哩哔哩观看', 'https://www.bilibili.com/video/BV1vb41137R5/?p=3'],
       ['GEEK PICTURES', '出品方作品页', 'https://geekpictures.co.jp/jp/works/ポカリスエット「ポカリ青ダンス-魂の叫び」篇/'],
       ['Broadcast Library', '放送图书馆', 'https://www.bpcj.or.jp/program/detail/A29491/'],
       ['Production credits', '制作名单', 'https://www.sendenkaigi.com/creative/media/brain/016493/'],
@@ -52,7 +53,7 @@ const external = (url, label) => '<a href="' + url + '" target="_blank" rel="noo
 function section(id, t) {
   const film = films[id];
   const links = [
-    external(film.video, id === 'pocari' ? t('Watch on Bilibili', '在哔哩哔哩观看') : t('Official video on YouTube', 'YouTube 官方 MV')),
+    external(film.video, id === 'pocari' ? t('60-second spot on YouTube', 'YouTube 60 秒版') : t('Official video on YouTube', 'YouTube 官方 MV')),
     ...film.links.map(([en, zh, url]) => external(url, t(en, zh))),
   ];
   const entries = film.rows.map(([en, zh, value, local]) =>

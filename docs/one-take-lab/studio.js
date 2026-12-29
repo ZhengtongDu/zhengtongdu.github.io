@@ -73,6 +73,20 @@ function setup() {
   header.append(top);
   const extras = header.querySelector('.top-tools, .end, .tools');
   extras.classList.add('lab-actions');
+  const compare = document.createElement('a');
+  compare.id = 'compare';
+  compare.className = 'lab-compare';
+  compare.dataset.labUi = '';
+  compare.href = film.video;
+  compare.target = '_blank';
+  compare.rel = 'noopener noreferrer';
+  compare.innerHTML = '<svg viewBox="0 0 24 18" aria-hidden="true"><rect x=".5" y="1" width="23" height="16" rx="4.8" fill="#e51a28"/><path d="M10 5.3 16 9l-6 3.7Z" fill="white"/></svg><span></span>';
+  function pauseFilm() {
+    if (window.labClock?.().playing) window.labPause();
+  }
+  compare.addEventListener('click', pauseFilm);
+  compare.addEventListener('auxclick', event => { if (event.button === 1) pauseFilm(); });
+  extras.prepend(compare);
   const home = name.querySelector('a');
   const credits = top.querySelector('[data-lab-credits]');
   const group = top.querySelector('.lab-languages');
@@ -87,6 +101,9 @@ function setup() {
     credits.title = t('Credits, sources & removal', '作者、来源与联系删除');
     credits.setAttribute('aria-label', credits.title);
     credits.querySelector('span').textContent = t('Credits', '作者与来源');
+    compare.title = t('Compare on YouTube · Opens in a new tab', '在 YouTube 对照原片 · 新标签页打开');
+    compare.setAttribute('aria-label', compare.title);
+    compare.querySelector('span').textContent = t('Compare', '原片对照');
     group.setAttribute('aria-label', t('Language', '语言'));
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.labLanguage === locale));
   };
