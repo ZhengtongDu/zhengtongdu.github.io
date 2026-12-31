@@ -36,6 +36,8 @@ export function installMusic(id, container, t) {
   let muted = false, failed = false, denied = false, pending = null;
   let lastStatus = '', nextCheck = 0;
   let current = window.labClock?.() || {time: 0, playing: false, speed: 1};
+  const handoff = cue.frame / 24 - .45;
+  let transition = null;
 
   function status(force = false) {
     const local = window.labHasReference?.() || false;
@@ -62,6 +64,7 @@ export function installMusic(id, container, t) {
   }
 
   function synchronize(time, playing, speed, force = false) {
+    if (force || current.playing !== playing || current.speed !== speed) transition = null;
     current = { time, playing, speed };
     status();
     // 录音结束后只让动画时钟继续走。返回歌曲范围时再同步一次，不在无声片尾反复定位。
@@ -79,7 +82,10 @@ export function installMusic(id, container, t) {
     const now = performance.now();
     if (audio.readyState > 0 && (force || (!audio.seeking && now >= nextCheck))) {
       const drift = time - audio.currentTime;
-      if (Math.abs(drift) > (force ? 0.025 : 0.15)) audio.currentTime = Math.min(time, audio.duration);
+      if (Math.abs(drift) > (force ? 0.025 : 0.15)) {
+        transition = null;
+        audio.currentTime = Math.min(time, audio.duration);
+      }
       nextCheck = now + 400;
     }
     if (playing && !pending && audio.paused) {
@@ -98,13 +104,30 @@ export function installMusic(id, container, t) {
     synchronize(time, playing, speed, true);
   }
   // 以浏览器当前播放的采样时间驱动画面，静音和无声片尾沿用各自的动画时钟。
-  window.labMusicTime = () => {
+  window.labMusicTime = (expected = current.time) => {
     if (failed || denied || muted || window.labHasReference?.() || audio.paused ||
         current.time >= cue.end || audio.readyState === 0) return null;
+    // 在无声片头内逐渐消除动画与音频的起步时间差，音乐开始前只使用采样时钟。
+    if (current.time < handoff - 2.5) return null;
     // 浏览器换速或定位时，等当前音频帧可用再前进，避免先播动画又把歌曲拖向前面。
-    if (audio.seeking || audio.readyState === 1) return current.time;
-    if (Math.abs(audio.currentTime - current.time) > .65) return null;
-    return audio.currentTime;
+    if (audio.seeking || audio.readyState === 1) {
+      transition = null;
+      return current.time < handoff ? null : current.time;
+    }
+    const sample = audio.currentTime;
+    if (Math.abs(sample - current.time) > .65) return null;
+    if (sample >= handoff || current.time >= handoff) {
+      transition = null;
+      return sample;
+    }
+    if (!transition) {
+      const shift = expected - sample;
+      const remaining = handoff - sample;
+      if (remaining < .15 || Math.abs(shift) > remaining * .2) return sample;
+      transition = { shift, remaining };
+    }
+    const ratio = Math.min(1, (handoff - sample) / transition.remaining);
+    return sample + transition.shift * ratio * ratio * (3 - 2 * ratio);
   };
   function enable() {
     muted = false;
