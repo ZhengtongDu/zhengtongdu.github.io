@@ -92,7 +92,8 @@ def check(browser, args, zh):
                 expect(scene).to_be_visible()
                 assert page.url == before
                 if parallel:
-                    assert any(p.endswith("gallery.js") for p in requests), requests
+                    assert player.evaluate("()=>performance.getEntriesByName('one-take-gallery').length===1")
+                    assert not any('/viewer-' in p for p in requests),requests
                     assert not any(p.endswith((".bin", ".mp3")) for p in requests), requests
                 else:
                     assert not navs, navs
@@ -129,8 +130,12 @@ def check(browser, args, zh):
             assert page.title() == player.title()
             assert player.locator("a.home").evaluate("a=>a.href") == root + "#one-take-lab"
             assert not any(p.endswith((".bin", ".mp3")) for p in requests), requests
-            counts = Counter(path for path in requests if "/covers/" in path)
-            assert len(counts) == 3 and set(counts.values()) == {1}, counts
+            player.wait_for_function("""()=>performance.getEntriesByName('one-take-posters').length===1 &&
+                Array.from(document.querySelectorAll('.gallery-picture img')).every(i=>i.complete&&i.naturalWidth>=700)""")
+            expect(player.locator('.gallery-picture img')).to_have_count(3)
+            counts = Counter(path for path in requests if "/covers-" in path and path.endswith('.pack'))
+            assert len(counts)==1 and set(counts.values())=={1},counts
+            assert not any('/viewer-' in p or '/covers/' in p for p in requests),requests
             if parallel:
                 player.locator('[data-lab-credits="pocari"]').click()
                 expect(player.locator("#lab-credits[open] h3")).to_have_text("ポカリ青ダンス 魂の叫び")

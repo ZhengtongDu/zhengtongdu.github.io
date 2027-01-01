@@ -264,7 +264,7 @@
   progress.hidden = true;
   document.body.append(progress);
   let pending;
-  for (const link of all('a[data-lab-link]')) {
+  for (const link of all('.gallery-title a[data-lab-link]')) {
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const zh = document.documentElement.lang.startsWith('zh');

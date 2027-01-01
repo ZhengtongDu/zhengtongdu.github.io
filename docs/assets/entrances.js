@@ -1089,17 +1089,18 @@
         scope: "/one-take-lab/", updateViaCache: "none"
       }).catch(error => console.warn("Lab navigation unavailable.", error));
     }
-    const revision = "81a7fc3dd9ca2885145d0f4a72cf34425104279b";
-    const integrity = "sha256-uzogBbL/I0etNDDQd3lF5lPCkL+TLvW7zHam+kY0asY=";
+    const revision = "academic-homepage";
+    const blob = "c799507238121b40ef17dfa878122089efa216a2";
+    const integrity = "sha256-VI6bjSOwioHaxGXNTmDLBjRVvu6487US396J6mQ7Nj8=";
     const project = "ZhengtongDu/zhengtongdu.github.io";
-    const path = "/docs/one-take-lab/index.html";
+    const path = "/docs/one-take-lab/index.html?v=" + blob.slice(0, 12);
     const available = () => !signal.aborted && player.isConnected && !player.hasAttribute("srcdoc");
     if (!("integrity" in Request.prototype)) return;
-    async function read(url) {
+    async function read(url, headers) {
       if (!available()) return;
       try {
         const result = await fetch(url, {
-          signal, integrity, credentials: "omit", cache: "force-cache", referrerPolicy: "no-referrer"
+          signal, headers, integrity, credentials: "omit", cache: "force-cache", referrerPolicy: "no-referrer"
         });
         if (!result.ok) throw new Error("Gallery HTTP " + result.status);
         const html = await result.text();
@@ -1115,9 +1116,12 @@
     }
     const first = setTimeout(() => read("https://raw.githubusercontent.com/" + project + "/" + revision + path), 420);
     const second = setTimeout(() => read("https://cdn.jsdelivr.net/gh/" + project + "@" + revision + path), 1600);
+    const last = setTimeout(() => read("https://api.github.com/repos/" + project + "/git/blobs/" + blob,
+      { Accept: "application/vnd.github.raw+json" }), 3200);
     signal.addEventListener("abort", () => {
       clearTimeout(first);
       clearTimeout(second);
+      clearTimeout(last);
     }, {once: true});
   }
 
