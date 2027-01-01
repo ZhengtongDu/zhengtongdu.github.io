@@ -1081,9 +1081,50 @@
   const homeTitle = document.title;
   const homeBase = document.baseURI;
 
+  // 入口等待较久时，从相同版本读取目录。浏览器按内容摘要校验后才展示。
+  function assistLab(player, href, signal) {
+    if (location.origin !== "https://zhengtongdu.com") return;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/one-take-lab/navigate.js", {
+        scope: "/one-take-lab/", updateViaCache: "none"
+      }).catch(error => console.warn("Lab navigation unavailable.", error));
+    }
+    const revision = "81a7fc3dd9ca2885145d0f4a72cf34425104279b";
+    const integrity = "sha256-uzogBbL/I0etNDDQd3lF5lPCkL+TLvW7zHam+kY0asY=";
+    const project = "ZhengtongDu/zhengtongdu.github.io";
+    const path = "/docs/one-take-lab/index.html";
+    const available = () => !signal.aborted && player.isConnected && !player.hasAttribute("srcdoc");
+    if (!("integrity" in Request.prototype)) return;
+    async function read(url) {
+      if (!available()) return;
+      try {
+        const result = await fetch(url, {
+          signal, integrity, credentials: "omit", cache: "force-cache", referrerPolicy: "no-referrer"
+        });
+        if (!result.ok) throw new Error("Gallery HTTP " + result.status);
+        const html = await result.text();
+        if (!available()) return;
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const base = doc.createElement("base");
+        base.href = href;
+        doc.head.prepend(base);
+        player.srcdoc = "<!doctype html>" + doc.documentElement.outerHTML;
+      } catch (error) {
+        if (available()) console.warn("Additional gallery route unavailable.", error);
+      }
+    }
+    const first = setTimeout(() => read("https://raw.githubusercontent.com/" + project + "/" + revision + path), 420);
+    const second = setTimeout(() => read("https://cdn.jsdelivr.net/gh/" + project + "@" + revision + path), 1600);
+    signal.addEventListener("abort", () => {
+      clearTimeout(first);
+      clearTimeout(second);
+    }, {once: true});
+  }
+
   // 进入时只预载作品目录。选定作品后由顶层页面加载对应的三维场景。
   function prepareLab(box, href) {
     const player = document.createElement("iframe");
+    const loading = session.loading = new AbortController();
     player.title = zh ? "一镜到底研究室" : "One Take Lab";
     player.inert = true;
     player.src = href;
@@ -1097,7 +1138,8 @@
 
     player.addEventListener("load", () => {
       const doc = player.contentDocument;
-      if (!doc || doc.URL === "about:blank") return;
+      if (!doc || doc.URL === "about:blank" || !doc.querySelector("a[data-lab-link]")) return;
+      loading.abort();
       doc.defaultView.addEventListener("lab-language", event => {
         if (player.inert || !history.state?.oneTakeLab || !["en", "zh"].includes(event.detail)) return;
         const url = new URL(location.href);
@@ -1115,6 +1157,7 @@
       }
     });
     box.append(opening, player);
+    assistLab(player, href, loading.signal);
     return player;
   }
 
@@ -1151,6 +1194,7 @@
     if (!old) return;
     session = null;
     clearTimeout(old.guard);
+    old.loading?.abort();
     old.events.abort();
     // 关闭对话框时浏览器会把焦点还给原来的链接。
     if (old.box.open) old.box.close();
