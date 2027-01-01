@@ -1090,8 +1090,8 @@
       }).catch(error => console.warn("Lab navigation unavailable.", error));
     }
     const revision = "academic-homepage";
-    const blob = "c799507238121b40ef17dfa878122089efa216a2";
-    const integrity = "sha256-VI6bjSOwioHaxGXNTmDLBjRVvu6487US396J6mQ7Nj8=";
+    const blob = "e2bd828815f2c5978baf6384452a41f06fd4565e";
+    const integrity = "sha256-jKWgGE2h3KsjbQy/GwQY5a2r+GWQ7hV9ScPl7QlcFsY=";
     const project = "ZhengtongDu/zhengtongdu.github.io";
     const path = "/docs/one-take-lab/index.html?v=" + blob.slice(0, 12);
     const available = () => !signal.aborted && player.isConnected && !player.hasAttribute("srcdoc");
