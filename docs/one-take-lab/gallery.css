@@ -209,6 +209,23 @@
   aspect-ratio: var(--ratio);
 }
 
+.opening-film {
+  position: fixed;
+  inset: auto 50% max(18px,env(safe-area-inset-bottom)) auto;
+  transform: translateX(50%);
+  z-index: 12;
+  width: max-content;
+  max-width: 88vw;
+  margin: 0;
+  padding: 11px 18px;
+  border: 1px solid #785647;
+  border-radius: 8px;
+  color: #f8efe1;
+  background: #14202df5;
+  box-shadow: 0 5px 18px #0005;
+  font: 500 14px/1.4 var(--lab-font);
+  pointer-events: none;
+}
 .gallery-picture {
   position: absolute;
   inset: 0;

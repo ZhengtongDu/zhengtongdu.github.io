@@ -52,7 +52,7 @@
   /* 语言 */
 
   function readLanguage() {
-    const asked = new URLSearchParams(window.location.search).get('lang');
+    const asked = new URL(document.baseURI).searchParams.get('lang');
     if (isLanguage(asked)) return asked;
     try {
       const stored = window.localStorage.getItem(STORE_KEY);
@@ -71,6 +71,7 @@
     } catch (error) {
       /* 存储不可用时改由网址保留选择 */
     }
+    if (window.location.protocol === 'about:') return;
     try {
       const url = new URL(window.location.href);
       if (url.searchParams.has('lang') || !stored) {
@@ -255,6 +256,34 @@
   /* 启动 */
 
   translate(readLanguage());
+  performance.mark('one-take-gallery');
+
+  const progress = document.createElement('p');
+  progress.className = 'opening-film';
+  progress.setAttribute('role', 'status');
+  progress.hidden = true;
+  document.body.append(progress);
+  let pending;
+  for (const link of all('a[data-lab-link]')) {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const zh = document.documentElement.lang.startsWith('zh');
+      const title = link.textContent.trim();
+      progress.textContent = (zh ? '正在打开 ' : 'Opening ') + title + '…';
+      progress.hidden = false;
+      clearTimeout(pending);
+      pending = setTimeout(() => {
+        progress.textContent = zh ? '网络较慢，正在等待作品页面…' : 'Waiting for the film page on a slow connection…';
+      }, 5000);
+    });
+  }
+  const dismiss = () => {
+    clearTimeout(pending);
+    progress.hidden = true;
+  };
+  window.addEventListener('pageshow', dismiss);
+  window.addEventListener('pagehide', dismiss);
+  window.addEventListener('keydown', event => { if (event.key === 'Escape') dismiss(); });
 
   all('[data-lab-language]').forEach((button) => {
     button.addEventListener('click', () => {
